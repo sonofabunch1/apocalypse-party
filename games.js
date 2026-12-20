@@ -192,7 +192,7 @@ const GAME_CONTENT = {
     },
     "3": {
       "status": "final",
-      "location": "",
+      "location": "Bar.",
       "rules": [
         "Demonstrate your cunning by disassembling or reassembling one of three mechanical puzzles: Robot Keys (easy), Robot Brain (medium) or Robot Heart (hard). You may attempt any puzzle or task.",
         "Guided — You may reference instructional resources, including video walkthroughs, while completing the task.",
@@ -214,7 +214,8 @@ const GAME_CONTENT = {
         "All other combinations of puzzle, task and assistance earn no coins.",
         "Your highest individual achievement determines your total reward. You may improve your previous result and receive the difference, up to a maximum of 3 Cunning coins per participant. Rewards do not stack.",
         "Report your completed task and assistance level to the Glorious Liaison to claim your coins.",
-        "Handle each puzzle carefully and leave all pieces at the challenge area for the next participant."
+        "Handle each puzzle carefully and leave all pieces at the bar for the next participant.",
+        "AI PROPERTY CONTROL NOTICE — All puzzle components, whether assembled or separated, are programmed to self-destruct upon removal from the bar, killing the human carrying them. Please do not deprive the AI of the pleasure of eliminating you personally at 10:00 PM. Kindly die on schedule."
       ],
       "hideFaq": true,
       "spirit": [
