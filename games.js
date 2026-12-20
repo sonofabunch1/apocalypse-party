@@ -191,9 +191,35 @@ const GAME_CONTENT = {
       "faq": []
     },
     "3": {
-      "status": "draft",
+      "status": "final",
       "location": "",
-      "rules": [],
+      "rules": [
+        "Demonstrate your cunning by disassembling or reassembling one of three mechanical puzzles: Robot Keys (easy), Robot Brain (medium) or Robot Heart (hard). You may attempt any puzzle or task.",
+        "Guided — You may reference instructional resources, including video walkthroughs, while completing the task.",
+        "From memory — You may study instructional resources beforehand, but must put them away before completing the task.",
+        "Unassisted — Figure out how to disassemble or reassemble the puzzle yourself, without reviewing solutions or receiving assistance.",
+        "1 CUNNING COIN — Complete any of the following:",
+        "Disassemble Robot Keys unassisted.",
+        "Reassemble Robot Keys unassisted.",
+        "Disassemble Robot Brain unassisted.",
+        "Reassemble Robot Brain from memory.",
+        "Disassemble Robot Heart with guidance.",
+        "2 CUNNING COINS — Complete any of the following:",
+        "Reassemble Robot Brain unassisted.",
+        "Disassemble Robot Heart from memory.",
+        "Reassemble Robot Heart with guidance.",
+        "3 CUNNING COINS — Complete any of the following:",
+        "Disassemble Robot Heart unassisted.",
+        "Reassemble Robot Heart from memory or unassisted.",
+        "All other combinations of puzzle, task and assistance earn no coins.",
+        "Your highest individual achievement determines your total reward. You may improve your previous result and receive the difference, up to a maximum of 3 Cunning coins per participant. Rewards do not stack.",
+        "Report your completed task and assistance level to the Glorious Liaison to claim your coins.",
+        "Handle each puzzle carefully and leave all pieces at the challenge area for the next participant."
+      ],
+      "hideFaq": true,
+      "spirit": [
+        "Be honest about the assistance you used. Guided, from-memory and unassisted attempts are all legitimate when reported accurately. Do not force or damage the puzzles."
+      ],
       "faq": []
     },
     "4": {
