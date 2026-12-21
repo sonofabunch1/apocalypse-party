@@ -1187,29 +1187,59 @@
       let enabled = true;
 
       function getCtx() {
-        if (!ctx) {
+        if (!ctx || ctx.state === "closed") {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) ctx = new AudioCtx();
         }
-        if (ctx && ctx.state === "suspended") ctx.resume();
         return ctx;
       }
+
+      // Unlock audio inside the actual tap/click, before game handlers run.
+      let primedContext = null;
+      function unlockAudio() {
+        if (!enabled) return;
+        try {
+          const c = getCtx();
+          if (!c) return;
+          if (c.state !== "running") c.resume().catch(() => {});
+          if (primedContext !== c || c.state !== "running") {
+            const source = c.createBufferSource();
+            source.buffer = c.createBuffer(1, 1, c.sampleRate);
+            source.connect(c.destination);
+            source.onended = () => source.disconnect();
+            source.start(0);
+            primedContext = c;
+          }
+        } catch (e) {
+          // Audio is optional; restrictions must never interrupt gameplay.
+        }
+      }
+      document.addEventListener("touchend", unlockAudio, { capture: true, passive: true });
+      document.addEventListener("click", unlockAudio, true);
+      document.addEventListener("keydown", unlockAudio, true);
 
       function tone(freq, duration, type = "square", gainVal = 0.06, delay = 0) {
         if (!enabled) return;
         try {
           const c = getCtx();
           if (!c) return;
-          const osc = c.createOscillator();
-          const gain = c.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
-          gain.gain.setValueAtTime(gainVal, c.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
-          osc.connect(gain);
-          gain.connect(c.destination);
-          osc.start(c.currentTime + delay);
-          osc.stop(c.currentTime + delay + duration);
+          const requestedAt = Date.now();
+          const play = () => {
+            if (!enabled || c.state !== "running" || Date.now() - requestedAt > 1000) return;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            const at = c.currentTime + delay;
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, at);
+            gain.gain.setValueAtTime(gainVal, at);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(at);
+            osc.stop(at + duration);
+          };
+          if (c.state === "running") play();
+          else c.resume().then(play).catch(() => {});
         } catch (e) {
           // Ignore audio context autoplay restrictions
         }
