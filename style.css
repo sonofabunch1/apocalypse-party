@@ -48,15 +48,15 @@
 .escape-details{margin-top:16px;color:var(--muted);font-size:.86rem}
 .escape-details summary{cursor:pointer;color:var(--accent)}
 .challenge-qr{display:block;max-width:100%;height:auto;margin:12px auto}
-@media(min-width:651px){.nav-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:651px){.nav-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.victories{grid-template-columns:1fr}.escape-option{padding:10px 7px;gap:6px}.escape-option small{font-size:.75rem}.coin-cost span{font-size:.7rem}.coin-grid{gap:5px}}
 @media(max-width:340px){.coin-grid{grid-template-columns:1fr 1fr}.escape-grid{grid-template-columns:1fr}}
 
-/* Solo escape is the default; team escape is an optional alternate route. */
-.escape-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 0}
-.escape-nav .escape-links{align-items:stretch;flex-direction:column;gap:6px;margin-top:14px}
-.escape-nav .planner-link{text-align:center}
-.team-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:4px;font-size:.9rem;padding:8px 0}
-.escape-nav .team-link{justify-content:center}
-.escape-mode{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0}
-.escape-mode .planner-link{min-height:44px}
+/* Equivalent escape choices; active planner mode is indicated without changing its size. */
+.escape-links,.escape-mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.escape-links .planner-link{display:flex;flex-direction:column;gap:6px;justify-content:center;min-height:100px;padding:14px;text-align:center}
+.escape-links strong{font-size:1.1rem}
+.escape-links small{color:var(--muted);font-size:.85rem;font-weight:400;line-height:1.4}
+.escape-mode .planner-link{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;background:#141b20;border-color:var(--line)}
+.escape-mode .planner-link:hover,.escape-mode .planner-link[aria-current="page"]{background:#203334;border-color:var(--accent)}
+@media(max-width:380px){.escape-links{grid-template-columns:1fr}.escape-links .planner-link{min-height:80px}.escape-mode{gap:8px}}

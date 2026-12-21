@@ -51,8 +51,6 @@ function setEscapeMode(team){
   $('escape-team-size').hidden=!team;
   $('escape-team-details').hidden=!team;
   $('escape-pooling-note').hidden=!team;
-  $('solo-mode').className=team?'team-link':'planner-link';
-  $('team-mode').className=team?'planner-link':'team-link';
   $('solo-mode').removeAttribute('aria-current');
   $('team-mode').removeAttribute('aria-current');
   $(team?'team-mode':'solo-mode').setAttribute('aria-current','page');
