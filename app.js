@@ -82,6 +82,14 @@ function classifiedPanel(content){
 }
 
 function appendChallengeExtras(panel,content){
+  if(content.gameUrl){
+    const access=el('div','upload-portal');
+    const url=new URL(content.gameUrl,window.location.href);
+    if(ENABLE_PREVIEW && !isLocked(content))url.searchParams.set('preview','1');
+    access.append(link(url.href,'dossier-button','LAUNCH OVERRIDE TERMINAL →'));
+    panel.append(access);
+  }
+
   if(content.dossierUrl){
     const access=el('div','upload-portal');
     access.append(

@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RESISTANCE // OVERRIDE TERMINAL</title>
+  <script>
+    // HSN competition access; the game itself remains unchanged.
+    (() => {
+      const preview = new URLSearchParams(location.search).get('preview') === '1';
+      if (preview) {
+        document.addEventListener('DOMContentLoaded', () => {
+          document.querySelectorAll('.hsn-back').forEach(a => { a.href = '../?preview=1#game/ingenuity/2'; });
+        });
+      }
+      if (!preview && Date.now() < Date.parse('2027-01-09T16:00:00-06:00')) {
+        document.documentElement.style.display = 'none';
+        location.replace('../#game/ingenuity/2');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #050807;
+      --panel: #0b1210;
+      --panel-dark: #070c0a;
+      --border: #1e4d3a;
+      --accent: #38f29c;
+      --accent-2: #f5b942;
+      --danger: #ff3b4e;
+      --text: #dcf7ea;
+      --muted: #76a690;
+      --glow: rgba(56, 242, 156, 0.22);
+    }
+
+    /* Stage-specific Neon Themes */
+    body.theme-stage1 {
+      --border: #1e4d3a;
+      --accent: #38f29c;
+      --accent-2: #f5b942;
+      --glow: rgba(56, 242, 156, 0.22);
+    }
+
+    body.theme-stage2 {
+      --border: #1f4c5e;
+      --accent: #38e8f2;
+      --accent-2: #f5b942;
+      --glow: rgba(56, 232, 242, 0.22);
+    }
+
+    body.theme-stage3 {
+      --border: #661926;
+      --accent: #ff2e4c;
+      --accent-2: #f5b942;
+      --glow: rgba(255, 46, 76, 0.28);
+    }
+
+    body.theme-stage4 {
+      --border: #5a227a;
+      --accent: #c752ff;
+      --accent-2: #ff2e4c;
+      --glow: rgba(199, 82, 255, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Courier New", Courier, "Lucida Console", monospace;
+      overflow-x: hidden;
+    }
+
+    /* Subtle CRT scanline overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.2) 3px,
+        rgba(0, 0, 0, 0.2) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 10px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ================= TOP HUD ================= */
+    .hud {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: 0 0 18px var(--glow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.35s, box-shadow 0.35s;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .hud-node {
+      font-size: 0.76rem;
+      font-weight: bold;
+      color: var(--accent);
+      letter-spacing: 0.8px;
+    }
+
+    .hud-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .attempt-pips {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .pip {
+      width: 11px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .pip.lost {
+      background: #2b3532;
+      box-shadow: none;
+      opacity: 0.45;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .coin-tracker {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #060a09;
+      border: 1px solid #3a3118;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .coin-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #f5b942;
+    }
+
+    .coin-slots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .coin-slot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid #6b5320;
+      background: #14120b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      color: transparent;
+      transition: all 0.35s ease;
+    }
+
+    .coin-slot.earned {
+      border-color: #ffd666;
+      background: radial-gradient(circle at 35% 35%, #ffe699, #d99414);
+      color: #3d2500;
+      font-weight: bold;
+      box-shadow: 0 0 10px rgba(245, 185, 66, 0.85);
+      transform: scale(1.08);
+    }
+
+    .hud-btn {
+      background: #070c0a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .hud-btn.on {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .hud-btn.extract-btn {
+      color: #050807;
+      background: #f5b942;
+      border-color: #ffd666;
+      box-shadow: 0 0 10px rgba(245, 185, 66, 0.45);
+      display: none;
+    }
+
+    .hud-btn.extract-btn.visible {
+      display: inline-block;
+    }
+
+    /* ================= MAIN TERMINAL ================= */
+    .terminal {
+      flex: 1;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 0 24px var(--glow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.35s, box-shadow 0.35s;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ================= START SCREEN ================= */
+    .start-hero {
+      text-align: center;
+      padding: 14px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      margin: auto 0;
+    }
+
+    .badge-tag {
+      font-size: 0.72rem;
+      letter-spacing: 1.6px;
+      color: var(--accent-2);
+      border: 1px solid var(--accent-2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(245, 185, 66, 0.08);
+    }
+
+    .start-title {
+      font-size: 1.45rem;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(56, 242, 156, 0.45);
+      letter-spacing: 1px;
+    }
+
+    .start-desc {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text);
+      max-width: 460px;
+      margin: 0;
+    }
+
+    .tier-preview {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tier-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .tier-row strong {
+      color: var(--text);
+    }
+
+    /* ================= STAGE BANNER ================= */
+    .stage-banner {
+      background: var(--panel-dark);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .stage-title {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .stage-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* ================= STAGE 1: DRONE & MATRIX ================= */
+    .s1-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .s1-grid {
+        grid-template-columns: 185px 1fr;
+      }
+    }
+
+    .drone-card {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .drone-target-label {
+      font-size: 0.68rem;
+      color: var(--accent-2);
+      letter-spacing: 0.8px;
+      text-align: center;
+    }
+
+    .target-pattern-bar {
+      display: flex;
+      gap: 5px;
+      background: #040807;
+      border: 1px solid var(--accent-2);
+      border-radius: 6px;
+      padding: 5px 7px;
+      box-shadow: 0 0 10px rgba(245, 185, 66, 0.2);
+    }
+
+    .matrix-card {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .matrix-header {
+      font-size: 0.68rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: 84px repeat(4, 1fr);
+      gap: 4px;
+      align-items: center;
+      padding: 4px 5px;
+      border-radius: 6px;
+      border: 1px solid #163328;
+      background: #050a09;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .matrix-row:hover,
+    .matrix-row.selected {
+      border-color: var(--accent);
+      background: rgba(56, 242, 156, 0.1);
+    }
+
+    .matrix-row-label {
+      font-size: 0.68rem;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .matrix-row-label span {
+      display: block;
+      color: var(--accent-2);
+      font-weight: bold;
+    }
+
+    .sym-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      background: #0a1411;
+      border-radius: 4px;
+      border: 1px solid #162e25;
+    }
+
+    /* ================= STAGE 2: TOPOLOGY SVG ================= */
+    .topo-card {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .topo-hint {
+      font-size: 0.7rem;
+      color: var(--accent-2);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .topo-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 220px;
+    }
+
+    .topo-node {
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+
+    .topo-node:hover {
+      filter: brightness(1.3);
+    }
+
+    .route-line {
+      stroke-dasharray: 6 4;
+      transition: stroke 0.3s, stroke-width 0.3s;
+    }
+
+    .route-line.active-path {
+      stroke: #38f29c !important;
+      stroke-width: 4 !important;
+      stroke-dasharray: none;
+      filter: drop-shadow(0 0 6px #38f29c);
+    }
+
+    /* ================= STAGE 3: SPEC SHEET & TIMER ================= */
+    .timer-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #140609;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .timer-digits {
+      font-size: 1.08rem;
+      font-weight: bold;
+      color: #ff2e4c;
+      text-shadow: 0 0 8px rgba(255, 46, 76, 0.55);
+      white-space: nowrap;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-label {
+      font-size: 0.66rem;
+      color: #ff99a8;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 9px;
+      background: #240b10;
+      border: 1px solid #661926;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff2e4c, #f5b942);
+      transition: width 0.35s linear;
+    }
+
+    .spec-header {
+      color: #ff4d6d;
+      font-weight: bold;
+      border-bottom: 1px dashed #4d1520;
+      padding-bottom: 4px;
+      font-size: 0.74rem;
+      letter-spacing: 0.5px;
+    }
+
+    .intel-packet {
+      background: #060405;
+      border: 1px solid #591622;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .intel-line {
+      color: #c8d6d0;
+      word-break: break-word;
+    }
+
+    .intel-line span {
+      color: #ff6b81;
+      font-weight: bold;
+    }
+
+    .handshake-box {
+      background: #120b05;
+      border: 1px dashed #f5b942;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.72rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .handshake-label {
+      color: #c2a25d;
+      letter-spacing: 0.5px;
+    }
+
+    .handshake-val {
+      color: #ffe07d;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .schema-box {
+      background: #0a0508;
+      border: 1px solid #3d1420;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.7rem;
+      color: #9ca8a3;
+    }
+
+    .schema-box code {
+      color: #38f29c;
+      font-family: inherit;
+    }
+
+    /* ================= STAGE 4: BOSS FIGHT UI ================= */
+    .firewall-monitor {
+      background: #0a0510;
+      border: 1.5px solid #5a227a;
+      border-radius: 8px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fw-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #d69eff;
+      font-weight: bold;
+    }
+
+    .fw-rot-bar {
+      width: 100%;
+      height: 7px;
+      background: #1d0c2b;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #4d1e6b;
+    }
+
+    .fw-rot-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff2e4c, #c752ff);
+      transition: width 0.2s linear;
+    }
+
+    .fw-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .fw-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      background: #11091a;
+      border: 1px solid #301742;
+      color: #9e87b3;
+      transition: all 0.2s;
+    }
+
+    .fw-item.active-target {
+      background: rgba(255, 46, 76, 0.16);
+      border-color: #ff2e4c;
+      color: #ffffff;
+      font-weight: bold;
+      box-shadow: 0 0 12px rgba(255, 46, 76, 0.35);
+    }
+
+    .fw-item.terminated {
+      background: rgba(56, 242, 156, 0.08);
+      border-color: #1f5e42;
+      color: #38f29c;
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    .fw-badge {
+      font-size: 0.64rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .fw-badge.blind { background: #1e1329; color: #8c73a3; }
+    .fw-badge.shielded { background: #21152e; color: #b694d4; }
+    .fw-badge.exposed { background: #ff2e4c; color: #050807; }
+    .fw-badge.down { background: #163d2c; color: #38f29c; }
+
+    .counterhack-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #1f050a;
+      border: 1.5px solid #ff2e4c;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      box-shadow: 0 0 18px rgba(255, 46, 76, 0.45);
+      animation: counterhackFlash 1s infinite ease-in-out;
+    }
+
+    .counterhack-alert {
+      font-size: 0.74rem;
+      font-weight: bold;
+      color: #ff4d6d;
+      letter-spacing: 0.8px;
+      text-align: center;
+    }
+
+    @keyframes counterhackFlash {
+      0%, 100% { border-color: #ff2e4c; box-shadow: 0 0 14px rgba(255, 46, 76, 0.35); }
+      50% { border-color: #ff8598; box-shadow: 0 0 24px rgba(255, 46, 76, 0.75); }
+    }
+
+    /* ================= TERMINAL LOG ================= */
+    .log-box {
+      background: #040706;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 130px;
+      max-height: 220px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+
+    .log-line { margin-bottom: 4px; word-break: break-word; }
+    .log-sys { color: var(--muted); }
+    .log-ok { color: #38f29c; }
+    .log-warn { color: #f5b942; }
+    .log-err { color: #ff4d5e; }
+    .log-violet { color: #d88cff; }
+    .log-key { color: #ffe07d; font-weight: bold; background: rgba(245, 185, 66, 0.14); padding: 2px 5px; border-radius: 4px; display: inline-block; }
+
+    /* ================= CHIPS & INPUT ================= */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chips-wrap:empty {
+      display: none;
+    }
+
+    .chip-btn {
+      background: #0e1f19;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+
+    .chip-btn:hover { border-color: var(--accent); }
+    .chip-btn:active {
+      transform: scale(0.95);
+      background: var(--accent);
+      color: #050807;
+    }
+
+    .chip-btn.amber-chip {
+      color: var(--accent-2);
+      border-color: #4d3b14;
+      background: #1c1608;
+    }
+
+    .chip-btn.mini-chip {
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      background: #1a090d;
+      border-color: #661926;
+      color: #ff99a8;
+    }
+
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      background: #040706;
+      border: 1.5px solid var(--accent);
+      border-radius: 8px;
+      padding: 3px 10px;
+      box-shadow: 0 0 12px var(--glow);
+    }
+
+    .cmd-prompt {
+      color: var(--accent);
+      font-weight: bold;
+      margin-right: 8px;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    .cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      padding: 9px 0;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #050807;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--glow);
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    /* ================= CHECKPOINT OVERLAY ================= */
+    .checkpoint-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 7, 0.94);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 14px;
+      z-index: 50;
+    }
+
+    .checkpoint-overlay.active {
+      display: flex;
+    }
+
+    .cp-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #ff3b4e;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .cp-desc {
+      font-size: 0.84rem;
+      color: var(--text);
+      max-width: 380px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .cp-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .btn-amber {
+      background: #f5b942;
+      color: #050807;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(245, 185, 66, 0.35);
+    }
+
+    /* ================= END SCREEN ================= */
+    .end-card {
+      margin: auto 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      padding: 12px 6px;
+    }
+
+    .end-coins-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .end-coin-big {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2.5px solid #4a3a18;
+      background: #120f08;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #3d3115;
+    }
+
+    .end-coin-big.earned {
+      border-color: #ffe07d;
+      background: radial-gradient(circle at 35% 35%, #fff0b3, #d99414);
+      color: #3d2500;
+      box-shadow: 0 0 22px rgba(245, 185, 66, 0.75);
+    }
+
+    .end-rank {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .end-rank.tier-0 { color: #ff4d5e; text-shadow: 0 0 12px rgba(255, 77, 94, 0.45); }
+    .end-rank.tier-1 { color: #38f29c; text-shadow: 0 0 12px rgba(56, 242, 156, 0.45); }
+    .end-rank.tier-2 { color: #f5b942; text-shadow: 0 0 14px rgba(245, 185, 66, 0.55); }
+    .end-rank.tier-3 { color: #d88cff; text-shadow: 0 0 16px rgba(199, 82, 255, 0.65); }
+
+    .end-card.tier-0 { border: 1.5px solid #661926; border-radius: 10px; background: rgba(255, 46, 76, 0.05); padding: 16px 10px; }
+    .end-card.tier-1 { border: 1.5px solid #1e4d3a; border-radius: 10px; background: rgba(56, 242, 156, 0.05); padding: 16px 10px; }
+    .end-card.tier-2 { border: 1.5px solid #6b5320; border-radius: 10px; background: rgba(245, 185, 66, 0.07); padding: 16px 10px; }
+    .end-card.tier-3 { border: 1.5px solid #8a3ab9; border-radius: 10px; background: rgba(199, 82, 255, 0.09); padding: 16px 10px; }
+
+    .end-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+      max-width: 290px;
+    }
+
+    .end-desc {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text);
+      max-width: 440px;
+      margin: 0;
+    }
+
+    .end-summary {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.76rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sum-ok { color: #38f29c; font-weight: bold; }
+    .sum-no { color: #768a82; }
+
+    /* ================= ANIMATIONS ================= */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
+    }
+    .shake { animation: shake 0.3s ease; }
+
+    @keyframes glitchFlash {
+      0% { filter: hue-rotate(0deg) brightness(1); }
+      35% { filter: hue-rotate(45deg) brightness(1.5); transform: translateX(2px); }
+      70% { filter: hue-rotate(-25deg) brightness(1.2); transform: translateX(-2px); }
+      100% { filter: hue-rotate(0deg) brightness(1); transform: translateX(0); }
+    }
+    .glitch { animation: glitchFlash 0.35s ease; }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+    .pulse { animation: pulseGlow 1.8s infinite ease-in-out; }
+    .hsn-back { display: inline-block; color: var(--muted); padding: 12px; text-align: center; font-size: 0.85rem; text-decoration: underline; }
+    .hsn-back:focus-visible { outline: 2px solid var(--accent); }
+  </style>
+</head>
+<body class="theme-stage1">
+  <div class="app-wrap">
+    <!-- Persistent Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hud-node" id="hud-node">RESISTANCE // OVERRIDE TERMINAL</div>
+        <div class="hud-sub" id="hud-attempts-wrap">
+          <span>ATTEMPTS:</span>
+          <span class="attempt-pips" id="attempt-pips">
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+          </span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="coin-tracker" aria-label="Coins Earned">
+          <span class="coin-label" id="coin-text">0/3</span>
+          <div class="coin-slots">
+            <div class="coin-slot" id="coin-1">★</div>
+            <div class="coin-slot" id="coin-2">★</div>
+            <div class="coin-slot" id="coin-3">★</div>
+          </div>
+        </div>
+        <button class="hud-btn extract-btn" id="extract-btn" onclick="extractNow()">EXTRACT</button>
+        <button class="hud-btn on" id="fx-toggle" onclick="toggleSound()">FX: ON</button>
+      </div>
+    </header>
+
+    <!-- Main Terminal -->
+    <main class="terminal" id="terminal">
+
+      <!-- START SCREEN -->
+      <section class="screen active" id="screen-start">
+        <div class="start-hero">
+          <div class="badge-tag">OP: AI APOCALYPSE // INGENUITY TRIAL</div>
+          <h1 class="start-title">RESISTANCE // OVERRIDE TERMINAL</h1>
+          <p class="start-desc">
+            Breach four escalating AI security nodes to fight back for humanity. Bank up to <strong>3 Coins</strong> — checkpoints protect your earned coins on Stage 3 &amp; Stage 4!
+          </p>
+          <div class="tier-preview">
+            <div class="tier-row"><strong>NODES 01 &amp; 02 &rarr; 1 COIN</strong><span>Drone Cipher + Supply Route</span></div>
+            <div class="tier-row"><strong>NODE 03 &rarr; 2 COINS</strong><span>Mainframe CLI Breach</span></div>
+            <div class="tier-row"><strong>NODE 04 &rarr; 3 COINS</strong><span>Zero-Hint AI Core Boss</span></div>
+          </div>
+          <div id="start-resume-wrap" style="display:none; width:100%; max-width:280px;">
+            <button class="btn-amber" style="width:100%; margin-bottom:8px;" id="start-resume-btn" onclick="continueFromCheckpoint()">
+              [ CONTINUE CHECKPOINT ]
+            </button>
+          </div>
+          <button class="btn-primary" style="max-width: 280px; width: 100%;" onclick="startGame()">
+            [ JACK IN (NEW RUN) ]
+          </button>
+          <a class="hsn-back" href="../#game/ingenuity/2">← Return to challenge rules</a>
+        </div>
+      </section>
+
+      <!-- GAMEPLAY SCREEN -->
+      <section class="screen" id="screen-play">
+        <div class="stage-banner">
+          <div class="stage-title" id="stage-title"></div>
+          <div class="stage-sub" id="stage-sub"></div>
+        </div>
+
+        <!-- Stage-Specific Visual Area -->
+        <div id="stage-visual"></div>
+
+        <!-- Auto-Scrolling Terminal Log -->
+        <div class="log-box" id="log-box"></div>
+
+        <!-- Tapable Chips / Helper Bar -->
+        <div class="chips-wrap" id="chips-wrap"></div>
+
+        <!-- Hybrid Command Line -->
+        <div class="cmd-bar">
+          <span class="cmd-prompt">&gt;</span>
+          <input
+            type="text"
+            id="cmd-input"
+            class="cmd-input"
+            placeholder="Tap chips or type command..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+          <button class="btn-secondary" onclick="clearInput()">CLEAR</button>
+          <button class="btn-secondary" onclick="recallLastCommand()">LAST</button>
+          <button class="btn-primary" id="exec-btn" onclick="handleExecute()">EXECUTE</button>
+        </div>
+      </section>
+
+      <!-- END / MISSION REPORT SCREEN -->
+      <section class="screen" id="screen-end">
+        <div class="end-card" id="end-card">
+          <div class="badge-tag">MISSION DEBRIEF // HONOR SYSTEM</div>
+          <div class="end-coins-row" id="end-coins-row">
+            <div class="end-coin-big" id="end-c1">★</div>
+            <div class="end-coin-big" id="end-c2">★</div>
+            <div class="end-coin-big" id="end-c3">★</div>
+          </div>
+          <h2 class="end-rank" id="end-rank">TRACE COMPLETE // 0 COINS</h2>
+          <p class="end-desc" id="end-desc"></p>
+          <div class="end-summary" id="end-summary"></div>
+          <div class="end-actions">
+            <button class="btn-amber" id="end-continue-btn" style="display:none;" onclick="continueFromCheckpoint()">
+              [ CONTINUE FROM CHECKPOINT ]
+            </button>
+            <button class="btn-primary" onclick="fullReset()">
+              [ PLAY AGAIN / RESET PROGRESS ]
+            </button>
+            <a class="hsn-back" href="../#game/ingenuity/2">← Return to challenge rules</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHECKPOINT OVERLAY (For Stage 3 & Stage 4 timeouts) -->
+      <div class="checkpoint-overlay" id="checkpoint-overlay">
+        <div class="badge-tag">CHECKPOINT ACTIVE // COINS BANKED</div>
+        <h3 class="cp-title" id="cp-title">CONNECTION SEVERED</h3>
+        <p class="cp-desc" id="cp-desc"></p>
+        <div class="cp-actions">
+          <button class="btn-primary" id="cp-retry-btn" onclick="retryCheckpointStage()">
+            [ RETRY STAGE (NEW SEED) ]
+          </button>
+          <button class="btn-amber" id="cp-extract-btn" onclick="extractNow()">
+            [ EXTRACT &amp; CLAIM COINS ]
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. SYNTHESIZED WEB AUDIO API SOUND ENGINE (Muted-safe until interaction)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume();
+        return ctx;
+      }
+
+      function tone(freq, duration, type = "square", gainVal = 0.06, delay = 0) {
+        if (!enabled) return;
+        try {
+          const c = getCtx();
+          if (!c) return;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + duration);
+        } catch (e) {
+          // Ignore audio context autoplay restrictions
+        }
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.click();
+          return enabled;
+        },
+        click() {
+          tone(700, 0.04, "square", 0.04);
+        },
+        scan() {
+          tone(420, 0.07, "sine", 0.05, 0);
+          tone(640, 0.07, "sine", 0.05, 0.07);
+          tone(880, 0.09, "sine", 0.05, 0.14);
+        },
+        error() {
+          tone(185, 0.14, "sawtooth", 0.08, 0);
+          tone(130, 0.2, "sawtooth", 0.08, 0.12);
+        },
+        powerDown() {
+          tone(420, 0.1, "sawtooth", 0.07, 0);
+          tone(260, 0.14, "sawtooth", 0.07, 0.09);
+          tone(120, 0.22, "triangle", 0.08, 0.2);
+        },
+        shatter() {
+          tone(880, 0.06, "sawtooth", 0.08, 0);
+          tone(620, 0.06, "square", 0.08, 0.05);
+          tone(320, 0.12, "sawtooth", 0.09, 0.1);
+          tone(140, 0.28, "sawtooth", 0.1, 0.18);
+          tone(960, 0.15, "triangle", 0.07, 0.25);
+        },
+        alarm() {
+          tone(780, 0.12, "sawtooth", 0.08, 0);
+          tone(520, 0.12, "sawtooth", 0.08, 0.14);
+          tone(780, 0.12, "sawtooth", 0.08, 0.28);
+          tone(520, 0.16, "sawtooth", 0.08, 0.42);
+        },
+        coin() {
+          tone(587.33, 0.09, "triangle", 0.08, 0);
+          tone(880, 0.11, "triangle", 0.08, 0.08);
+          tone(1174.66, 0.24, "triangle", 0.09, 0.17);
+        },
+        victory() {
+          tone(523.25, 0.1, "triangle", 0.08, 0);
+          tone(659.25, 0.1, "triangle", 0.08, 0.1);
+          tone(783.99, 0.1, "triangle", 0.08, 0.2);
+          tone(1046.5, 0.35, "triangle", 0.1, 0.3);
+        }
+      };
+    })();
+
+    function toggleSound() {
+      const isOn = SoundFX.toggle();
+      const btn = document.getElementById("fx-toggle");
+      btn.textContent = isOn ? "FX: ON" : "FX: OFF";
+      btn.classList.toggle("on", isOn);
+    }
+
+    /* =========================================================================
+       2. SVG GRAPHICS & SYMBOLS
+       ========================================================================= */
+    function getSymbolSVG(id, size = 18) {
+      const svgs = {
+        wave: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#38f29c" stroke-width="2.2" stroke-linecap="round"><path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5 0"/></svg>`,
+        ring: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#f5b942" stroke-width="2.2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="#f5b942"/></svg>`,
+        cross: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="#38e8f2" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="4"/></svg>`,
+        dots: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="#ff6b6b"><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="7" r="2.3"/><circle cx="7" cy="17" r="2.3"/><circle cx="17" cy="17" r="2.3"/><circle cx="12" cy="12" r="2.3"/></svg>`
+      };
+      return svgs[id] || "";
+    }
+
+    const DRONE_SVG = `
+      <svg width="110" height="78" viewBox="0 0 140 100" fill="none" class="pulse">
+        <path d="M8 22V8H22M118 8H132V22M132 78V92H118M22 92H8V78" stroke="#1e4d3a" stroke-width="2"/>
+        <ellipse cx="32" cy="28" rx="18" ry="6" stroke="#38f29c" stroke-width="1.8"/>
+        <ellipse cx="108" cy="28" rx="18" ry="6" stroke="#38f29c" stroke-width="1.8"/>
+        <ellipse cx="36" cy="74" rx="16" ry="5" stroke="#38f29c" stroke-width="1.5" opacity="0.7"/>
+        <ellipse cx="104" cy="74" rx="16" ry="5" stroke="#38f29c" stroke-width="1.5" opacity="0.7"/>
+        <line x1="32" y1="28" x2="58" y2="46" stroke="#38f29c" stroke-width="2"/>
+        <line x1="108" y1="28" x2="82" y2="46" stroke="#38f29c" stroke-width="2"/>
+        <line x1="36" y1="74" x2="58" y2="56" stroke="#38f29c" stroke-width="2"/>
+        <line x1="104" y1="74" x2="82" y2="56" stroke="#38f29c" stroke-width="2"/>
+        <polygon points="55,40 85,40 92,52 85,64 55,64 48,52" fill="#0b1f17" stroke="#38f29c" stroke-width="2"/>
+        <circle cx="70" cy="52" r="6" fill="#f5b942"/>
+        <circle cx="70" cy="52" r="2.5" fill="#050807"/>
+      </svg>
+    `;
+
+    /* =========================================================================
+       3. GAME DATA POOLS & STATE
+       ========================================================================= */
+    const STORAGE_KEY = "resistance_override_save_v2";
+
+    const S1_POOL = [
+      { name: "ALPHA", freq: "84.2", pattern: ["wave", "ring", "dots", "cross"] },
+      { name: "BETA",  freq: "88.9", pattern: ["ring", "wave", "cross", "ring"] },
+      { name: "GAMMA", freq: "91.5", pattern: ["cross", "dots", "wave", "dots"] },
+      { name: "DELTA", freq: "76.4", pattern: ["dots", "cross", "ring", "wave"] },
+      { name: "OMEGA", freq: "94.7", pattern: ["wave", "cross", "ring", "dots"] }
+    ];
+
+    const S3_TEMPLATES = [
+      {
+        verb: "inject",
+        schema: "<cmd> --target=<node> --exploit=<name> --auth=<key>",
+        flags: [
+          { key: "--exploit", val: "paradox", desc: "EXPLOIT_MODULE" },
+          { key: "--target",  val: "core_root", desc: "TARGET_NODE" }
+        ],
+        authFlag: "--auth",
+        modeFlag: null
+      },
+      {
+        verb: "deploy",
+        schema: "<cmd> --port=<num> --payload=<name> --key=<key> --force",
+        flags: [
+          { key: "--payload", val: "worm_v9", desc: "PAYLOAD_ID" },
+          { key: "--port",    val: "443", desc: "OPEN_PORT" }
+        ],
+        authFlag: "--key",
+        modeFlag: "--force"
+      },
+      {
+        verb: "override",
+        schema: "<cmd> --bypass=<bool> --vector=<name> --token=<key>",
+        flags: [
+          { key: "--vector",  val: "kernel_0", desc: "ATTACK_VECTOR" },
+          { key: "--bypass",  val: "true", desc: "BYPASS_FLAG" }
+        ],
+        authFlag: "--token",
+        modeFlag: null
+      },
+      {
+        verb: "execute",
+        schema: "<cmd> --node=<id> --script=<file> --sig=<key> --force",
+        flags: [
+          { key: "--script",  val: "logic_bomb.sh", desc: "SCRIPT_FILE" },
+          { key: "--node",    val: "alpha", desc: "CLUSTER_NODE" }
+        ],
+        authFlag: "--sig",
+        modeFlag: "--force"
+      }
+    ];
+
+    const S4_DEFENSES_POOL = [
+      { id: "SHIELD_ALPHA",     keywords: ["shield", "alpha"],         group: "shield" },
+      { id: "ANTIHACK_V4",      keywords: ["antihack", "v4"],          group: "antihack" },
+      { id: "FIREWALL_OMEGA",   keywords: ["firewall", "omega"],       group: "firewall" },
+      { id: "PROTECTION_AGENT", keywords: ["protection", "agent"],     group: "agent" },
+      { id: "ANTIVIRUS_CORE",   keywords: ["antivirus", "av", "core"], group: "antivirus" },
+      { id: "SENTINEL_DAEMON",  keywords: ["sentinel", "daemon"],      group: "sentinel" },
+      { id: "AEGIS_PROXY",      keywords: ["aegis", "proxy"],          group: "aegis" }
+    ];
+
+    const S4_VULN_POOL = [
+      "MEM_LEAK_09", "BUFFER_OVERFLOW", "ZERO_DAY_44",
+      "ROOT_RACE", "KERNEL_PANIC", "STACK_SMASH"
+    ];
+
+    const S4_KEY_POOL = [
+      "KX-74", "VN-92", "ZR-48", "QP-61", "MK-83",
+      "TX-39", "BL-56", "RY-27", "HX-84", "NV-65"
+    ];
+
+    const S4_RECON_VERBS = [
+      "scan", "ls", "dir", "diagnose", "diag", "probe", "nmap", "status",
+      "inspect", "analyze", "analyse", "list", "recon", "whoami", "ps",
+      "netstat", "top", "show", "check", "find", "audit", "query", "enum",
+      "ping", "trace", "traceroute", "info", "dump", "cat", "read", "view"
+    ];
+
+    const S4_SHUTDOWN_VERBS = [
+      "kill", "stop", "end", "terminate", "halt", "drop", "close", "force",
+      "disable", "shutdown", "abort", "purge", "destroy", "nuke", "wipe",
+      "cancel", "suspend", "freeze", "crash", "quit", "exit", "rm", "del",
+      "delete", "clear", "disconnect", "cut", "sever", "block", "bypass",
+      "break", "smash", "crush", "fry", "burn", "off", "poweroff", "pkill",
+      "killall", "taskkill", "shutdown", "deactivate", "neutralize", "remove",
+      "uninstall", "flush", "drain", "mute", "silence", "crack", "shatter"
+    ];
+
+    const S4_EXPLOIT_VERBS = [
+      "exploit", "inject", "execute", "exec", "run", "deploy", "trigger",
+      "launch", "fire", "send", "use", "override", "hack", "breach",
+      "attack", "pwn", "crash", "overload", "detonate", "bomb", "strike",
+      "hit", "smash", "corrupt", "payload", "killswitch", "upload", "flash"
+    ];
+
+    const state = {
+      stage: 0, // 0 = start, 1..4 = gameplay, 5 = end
+      coins: 0,
+      checkpoint: 1, // 1, 3, or 4
+      attempts: 3,
+      lastCommand: "",
+      cleared: { s1: false, s2: false, s3: false, s4: false },
+
+      // Stage 1
+      s1Rows: [],
+      s1Target: null,
+
+      // Stage 2
+      s2Relays: {},
+      s2SafeRelay: "",
+
+      // Stage 3
+      s3Template: null,
+      s3AuthKey: "",
+
+      // Stage 4
+      s4Phase: "A", // "A" (Recon), "B" (Moving Firewall), "C" (55s Counterhack Kill-Switch)
+      s4Defenses: [],
+      s4ActiveIndex: 0,
+      s4UsedVerbs: [],
+      s4Vulns: [],
+      s4AuthKey: "",
+      s4RotTimeLeft: 14,
+      s4RotTimer: null,
+      s4TimeLeft: 120,
+      s4Timer: null
+    };
+
+    /* =========================================================================
+       4. UTILITIES & LOCALSTORAGE PERSISTENCE
+       ========================================================================= */
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function randomHex(len = 4) {
+      const chars = "0123456789ABCDEF";
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
+    }
+
+    function saveProgress() {
+      try {
+        const payload = {
+          coins: state.coins,
+          checkpoint: state.checkpoint,
+          cleared: state.cleared
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage quota or private mode issues
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.coins === "number") state.coins = Math.min(3, Math.max(0, parsed.coins));
+        if (typeof parsed.checkpoint === "number") state.checkpoint = parsed.checkpoint;
+        if (parsed.cleared && typeof parsed.cleared === "object") {
+          state.cleared = {
+            s1: !!parsed.cleared.s1,
+            s2: !!parsed.cleared.s2,
+            s3: !!parsed.cleared.s3,
+            s4: !!parsed.cleared.s4
+          };
+        }
+      } catch (e) {
+        // Ignore malformed saved state
+      }
+    }
+
+    function clearSavedProgress() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        // Ignore
+      }
+    }
+
+    function clearAllTimers() {
+      if (state.s4RotTimer) { clearInterval(state.s4RotTimer); state.s4RotTimer = null; }
+      if (state.s4Timer) { clearInterval(state.s4Timer); state.s4Timer = null; }
+    }
+
+    /* =========================================================================
+       5. UI & HUD HELPERS
+       ========================================================================= */
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function setTheme(themeName) {
+      document.body.className = themeName;
+    }
+
+    function updateHUD() {
+      document.getElementById("coin-text").textContent = `${state.coins}/3`;
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`coin-${i}`).classList.toggle("earned", i <= state.coins);
+      }
+
+      const extractBtn = document.getElementById("extract-btn");
+      extractBtn.classList.toggle("visible", state.coins > 0 && state.stage >= 1 && state.stage <= 4);
+
+      const attWrap = document.getElementById("hud-attempts-wrap");
+      if (state.stage === 1 || state.stage === 2) {
+        attWrap.style.display = "flex";
+        const pips = document.querySelectorAll("#attempt-pips .pip");
+        pips.forEach((pip, idx) => pip.classList.toggle("lost", idx >= state.attempts));
+      } else if (state.stage === 3) {
+        attWrap.style.display = "flex";
+        attWrap.innerHTML = `<span>CHECKPOINT:</span><strong style="color:#f5b942">1 COIN SAFE</strong>`;
+      } else if (state.stage === 4) {
+        attWrap.style.display = "flex";
+        attWrap.innerHTML = `<span>CHECKPOINT:</span><strong style="color:#f5b942">2 COINS SAFE</strong>`;
+      } else {
+        attWrap.style.display = "none";
+      }
+    }
+
+    function restoreAttemptsPipsUI() {
+      const attWrap = document.getElementById("hud-attempts-wrap");
+      attWrap.innerHTML = `
+        <span>ATTEMPTS:</span>
+        <span class="attempt-pips" id="attempt-pips">
+          <span class="pip"></span>
+          <span class="pip"></span>
+          <span class="pip"></span>
+        </span>
+      `;
+    }
+
+    function logLine(text, cls = "log-sys", isHTML = false) {
+      const box = document.getElementById("log-box");
+      const div = document.createElement("div");
+      div.className = `log-line ${cls}`;
+      if (isHTML) {
+        div.innerHTML = text;
+      } else {
+        div.textContent = text;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLog() {
+      document.getElementById("log-box").innerHTML = "";
+    }
+
+    function clearInput() {
+      const inp = document.getElementById("cmd-input");
+      inp.value = "";
+      inp.focus();
+    }
+
+    function recallLastCommand() {
+      if (!state.lastCommand) return;
+      SoundFX.click();
+      const inp = document.getElementById("cmd-input");
+      inp.value = state.lastCommand;
+      inp.focus();
+    }
+
+    function appendChipToken(word) {
+      SoundFX.click();
+      const inp = document.getElementById("cmd-input");
+      const cur = inp.value.trim();
+      inp.value = cur ? `${cur} ${word}` : word;
+      inp.focus();
+    }
+
+    function triggerShake() {
+      const term = document.getElementById("terminal");
+      if (!term) return;
+      term.classList.remove("shake");
+      void term.offsetWidth;
+      term.classList.add("shake");
+    }
+
+    function triggerGlitch() {
+      const term = document.getElementById("terminal");
+      if (!term) return;
+      term.classList.remove("glitch");
+      void term.offsetWidth;
+      term.classList.add("glitch");
+    }
+
+    function hideCheckpointOverlay() {
+      document.getElementById("checkpoint-overlay").classList.remove("active");
+    }
+
+    function showCheckpointOverlay(title, desc) {
+      clearAllTimers();
+      SoundFX.error();
+      document.getElementById("cp-title").textContent = title;
+      document.getElementById("cp-desc").textContent = desc;
+      document.getElementById("cp-extract-btn").textContent =
+        `[ EXTRACT & CLAIM ${state.coins} COIN${state.coins === 1 ? "" : "S"} ]`;
+      document.getElementById("checkpoint-overlay").classList.add("active");
+    }
+
+    function updateStartResumeButton() {
+      const wrap = document.getElementById("start-resume-wrap");
+      const btn = document.getElementById("start-resume-btn");
+      if (state.coins > 0 && state.checkpoint >= 3 && state.coins < 3) {
+        wrap.style.display = "block";
+        btn.textContent = `[ RESUME NODE 0${state.checkpoint} (${state.coins} COIN${state.coins === 1 ? "" : "S"}) ]`;
+      } else {
+        wrap.style.display = "none";
+      }
+    }
+
+    /* =========================================================================
+       6. GAME FLOW CONTROL
+       ========================================================================= */
+    function startGame() {
+      SoundFX.click();
+      clearAllTimers();
+      hideCheckpointOverlay();
+      state.coins = 0;
+      state.checkpoint = 1;
+      state.cleared = { s1: false, s2: false, s3: false, s4: false };
+      saveProgress();
+      loadStage1();
+    }
+
+    function continueFromCheckpoint() {
+      SoundFX.click();
+      clearAllTimers();
+      hideCheckpointOverlay();
+      if (state.checkpoint === 4) {
+        loadStage4();
+      } else if (state.checkpoint === 3) {
+        loadStage3();
+      } else {
+        loadStage1();
+      }
+    }
+
+    function retryCheckpointStage() {
+      SoundFX.click();
+      hideCheckpointOverlay();
+      if (state.stage === 3) {
+        loadStage3();
+      } else if (state.stage === 4) {
+        loadStage4();
+      }
+    }
+
+    function extractNow() {
+      SoundFX.coin();
+      clearAllTimers();
+      hideCheckpointOverlay();
+      showEndScreen();
+    }
+
+    function fullReset() {
+      SoundFX.click();
+      clearAllTimers();
+      hideCheckpointOverlay();
+      clearSavedProgress();
+      state.stage = 0;
+      state.coins = 0;
+      state.checkpoint = 1;
+      state.cleared = { s1: false, s2: false, s3: false, s4: false };
+      setTheme("theme-stage1");
+      document.getElementById("hud-node").textContent = "RESISTANCE // OVERRIDE TERMINAL";
+      updateHUD();
+      updateStartResumeButton();
+      showScreen("screen-start");
+    }
+
+    function showEndScreen() {
+      state.stage = 5;
+      clearAllTimers();
+      hideCheckpointOverlay();
+      showScreen("screen-end");
+      updateHUD();
+
+      const c = state.coins;
+      const tiers = [
+        {
+          theme: "theme-stage3",
+          rank: "TRACE COMPLETE // 0 COINS",
+          desc: "AI patrol drones locked down your terminal before you could secure the first coin. Jack back in and try again!"
+        },
+        {
+          theme: "theme-stage1",
+          rank: "TACTICAL BREACH // 1 COIN",
+          desc: "Solid work! You scrambled the AI patrol drones and routed the resistance supply cache around the firewall."
+        },
+        {
+          theme: "theme-stage2",
+          rank: "MAINFRAME BREAKER // 2 COINS",
+          desc: "Impressive ingenuity! You cracked the Mainframe CLI breach and banked 2 Coins."
+        },
+        {
+          theme: "theme-stage4",
+          rank: "ELITE ARCHITECT // 3 COINS",
+          desc: "LEGENDARY! You outsmarted the zero-hint Moving Firewall, survived the AI counterhack, and shattered the Central Core!"
+        }
+      ];
+
+      const t = tiers[c];
+      setTheme(t.theme);
+      document.getElementById("hud-node").textContent = `SESSION COMPLETE // ${c} OF 3 COINS`;
+
+      const endCard = document.getElementById("end-card");
+      endCard.className = `end-card tier-${c}`;
+
+      const rankEl = document.getElementById("end-rank");
+      rankEl.className = `end-rank tier-${c}`;
+      rankEl.textContent = t.rank;
+      document.getElementById("end-desc").textContent = t.desc;
+
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`end-c${i}`).classList.toggle("earned", i <= c);
+      }
+
+      document.getElementById("end-summary").innerHTML = `
+        <div class="sum-row">
+          <span>NODE 01 // DRONE CIPHER</span>
+          <span class="${state.cleared.s1 ? "sum-ok" : "sum-no"}">${state.cleared.s1 ? "CLEARED" : "LOCKED"}</span>
+        </div>
+        <div class="sum-row">
+          <span>NODE 02 // SUPPLY ROUTE (COIN 1)</span>
+          <span class="${state.cleared.s2 ? "sum-ok" : "sum-no"}">${state.cleared.s2 ? "CLEARED (+1)" : "LOCKED"}</span>
+        </div>
+        <div class="sum-row">
+          <span>NODE 03 // MAINFRAME CLI (COIN 2)</span>
+          <span class="${state.cleared.s3 ? "sum-ok" : "sum-no"}">${state.cleared.s3 ? "CLEARED (+1)" : "LOCKED"}</span>
+        </div>
+        <div class="sum-row">
+          <span>NODE 04 // AI CORE BOSS (COIN 3)</span>
+          <span class="${state.cleared.s4 ? "sum-ok" : "sum-no"}">${state.cleared.s4 ? "CLEARED (+1)" : "LOCKED"}</span>
+        </div>
+      `;
+
+      const contBtn = document.getElementById("end-continue-btn");
+      if (state.coins < 3 && state.checkpoint >= 3) {
+        contBtn.style.display = "block";
+        contBtn.textContent = `[ CONTINUE AT NODE 0${state.checkpoint} ]`;
+      } else {
+        contBtn.style.display = "none";
+      }
+    }
+
+    /* =========================================================================
+       7. STAGE 1: DRONE OVERRIDE (Visual Pattern Cipher)
+       ========================================================================= */
+    function loadStage1() {
+      clearAllTimers();
+      state.stage = 1;
+      state.attempts = 3;
+      setTheme("theme-stage1");
+      restoreAttemptsPipsUI();
+      showScreen("screen-play");
+
+      document.getElementById("hud-node").textContent = "NODE 01 // DRONE OVERRIDE";
+      document.getElementById("stage-title").textContent = "STAGE 1: SCRAMBLE AI PATROL DRONES";
+      document.getElementById("stage-sub").textContent =
+        "Match the drone's 4-symbol resonance signature to the cipher matrix, then execute: OVERRIDE FREQ <number>";
+
+      const picked = shuffle(S1_POOL).slice(0, 4);
+      state.s1Rows = picked;
+      state.s1Target = picked[Math.floor(Math.random() * picked.length)];
+
+      const targetIcons = state.s1Target.pattern.map((p) => getSymbolSVG(p, 19)).join("");
+      const rowsHTML = state.s1Rows.map((row, idx) => `
+        <div class="matrix-row" id="m-row-${idx}" onclick="selectMatrixRow(${idx})">
+          <div class="matrix-row-label">${row.name}<span>${row.freq} MHz</span></div>
+          ${row.pattern.map((p) => `<div class="sym-cell">${getSymbolSVG(p, 16)}</div>`).join("")}
+        </div>
+      `).join("");
+
+      document.getElementById("stage-visual").innerHTML = `
+        <div class="s1-grid">
+          <div class="drone-card">
+            ${DRONE_SVG}
+            <div class="drone-target-label">TARGET SIGNATURE</div>
+            <div class="target-pattern-bar">${targetIcons}</div>
+          </div>
+          <div class="matrix-card">
+            <div class="matrix-header">
+              <span>RESONANCE CIPHER MATRIX</span>
+              <span>TAP ROW TO INSPECT</span>
+            </div>
+            ${rowsHTML}
+          </div>
+        </div>
+      `;
+
+      const freqs = shuffle(state.s1Rows.map((r) => r.freq));
+      const chips = ["OVERRIDE", "FREQ", ...freqs, "BYPASS"];
+      const chipsWrap = document.getElementById("chips-wrap");
+      chipsWrap.innerHTML = "";
+      chips.forEach((word) => {
+        const btn = document.createElement("button");
+        btn.className = "chip-btn" + (word === "OVERRIDE" ? " amber-chip" : "");
+        btn.textContent = word;
+        btn.onclick = () => appendChipToken(word);
+        chipsWrap.appendChild(btn);
+      });
+
+      clearLog();
+      logLine("> RESISTANCE COMMLINK ESTABLISHED.", "log-sys");
+      logLine("> AI PATROL SQUADRON-7 DETECTED. MATCH TARGET SIGNATURE TO FREQUENCY.", "log-warn");
+      logLine("> CLEAR NODES 01 & 02 TO BANK YOUR FIRST COIN.", "log-sys");
+
+      const inp = document.getElementById("cmd-input");
+      inp.placeholder = "Tap chips or type OVERRIDE FREQ ...";
+      clearInput();
+      updateHUD();
+    }
+
+    function selectMatrixRow(idx) {
+      SoundFX.scan();
+      document.querySelectorAll(".matrix-row").forEach((el) => el.classList.remove("selected"));
+      document.getElementById(`m-row-${idx}`).classList.add("selected");
+      const row = state.s1Rows[idx];
+      logLine(`> INSPECTING ${row.name} CARRIER: ${row.freq} MHz`, "log-sys");
+    }
+
+    function handleStage1(raw) {
+      const norm = raw.toUpperCase().replace(/\s+/g, " ").trim();
+      const expected = `OVERRIDE FREQ ${state.s1Target.freq}`;
+      if (norm === expected) {
+        SoundFX.coin();
+        triggerGlitch();
+        state.cleared.s1 = true;
+        saveProgress();
+        logLine("> DRONE SENSORS SCRAMBLED! ADVANCING TO NODE 02...", "log-ok");
+        setTimeout(() => loadStage2(), 850);
+      } else {
+        state.attempts--;
+        SoundFX.error();
+        triggerShake();
+        updateHUD();
+        if (state.attempts <= 0) {
+          logLine("> TRACE COMPLETE. DRONE LOCKOUT TRIGGERED.", "log-err");
+          setTimeout(() => showEndScreen(), 850);
+        } else {
+          logLine(`> ERR: INVALID OVERRIDE. FORMAT: OVERRIDE FREQ <MATCHING_MHZ> (${state.attempts} left)`, "log-err");
+        }
+      }
+    }
+
+    /* =========================================================================
+       8. STAGE 2: SUPPLY CACHE ROUTING (Node Deduction)
+       ========================================================================= */
+    function loadStage2() {
+      clearAllTimers();
+      state.stage = 2;
+      state.attempts = 3;
+      setTheme("theme-stage2");
+      restoreAttemptsPipsUI();
+      showScreen("screen-play");
+
+      document.getElementById("hud-node").textContent = "NODE 02 // SUPPLY CACHE ROUTING";
+      document.getElementById("stage-title").textContent = "STAGE 2: BYPASS AI SENTINEL FIREWALL";
+      document.getElementById("stage-sub").textContent =
+        "Tap relays to run diagnostics. Route data from NODE_A to NODE_C via the safe relay: ROUTE NODE_A <RELAY> NODE_C";
+
+      const statuses = shuffle(["ONLINE", "OFFLINE", "FIREWALLED"]);
+      const relayIds = ["RELAY_01", "RELAY_02", "RELAY_03"];
+      state.s2Relays = {};
+      relayIds.forEach((id, i) => {
+        state.s2Relays[id] = statuses[i];
+        if (statuses[i] === "ONLINE") state.s2SafeRelay = id;
+      });
+
+      document.getElementById("stage-visual").innerHTML = `
+        <div class="topo-card">
+          <div class="topo-hint">TAP ANY NODE TO INSPECT DIAGNOSTICS</div>
+          <svg class="topo-svg" viewBox="0 0 460 190" fill="none">
+            <!-- Connection Lines -->
+            <path id="path-r1-a" class="route-line" d="M88 95 C140 95, 150 38, 195 38" stroke="#1f4c5e" stroke-width="2.5"/>
+            <path id="path-r1-c" class="route-line" d="M265 38 C310 38, 320 95, 372 95" stroke="#1f4c5e" stroke-width="2.5"/>
+
+            <path id="path-r2-a" class="route-line" d="M88 95 L195 95" stroke="#1f4c5e" stroke-width="2.5"/>
+            <path id="path-r2-c" class="route-line" d="M265 95 L372 95" stroke="#1f4c5e" stroke-width="2.5"/>
+
+            <path id="path-r3-a" class="route-line" d="M88 95 C140 95, 150 152, 195 152" stroke="#1f4c5e" stroke-width="2.5"/>
+            <path id="path-r3-c" class="route-line" d="M265 152 C310 152, 320 95, 372 95" stroke="#1f4c5e" stroke-width="2.5"/>
+
+            <!-- NODE_A -->
+            <g class="topo-node" onclick="inspectTopoNode('NODE_A')">
+              <rect x="16" y="68" width="72" height="54" rx="8" fill="#091a21" stroke="#38e8f2" stroke-width="2"/>
+              <text x="52" y="92" text-anchor="middle" fill="#38e8f2" font-size="11" font-weight="bold">NODE_A</text>
+              <text x="52" y="108" text-anchor="middle" fill="#76a690" font-size="9">ORIGIN</text>
+            </g>
+
+            <!-- RELAY_01 -->
+            <g class="topo-node" onclick="inspectTopoNode('RELAY_01')">
+              <rect x="195" y="16" width="70" height="44" rx="8" fill="#0b151a" stroke="#f5b942" stroke-width="1.8"/>
+              <text x="230" y="36" text-anchor="middle" fill="#f5b942" font-size="10" font-weight="bold">RELAY_01</text>
+              <text x="230" y="50" text-anchor="middle" fill="#76a690" font-size="8.5">TAP SCAN</text>
+            </g>
+
+            <!-- RELAY_02 -->
+            <g class="topo-node" onclick="inspectTopoNode('RELAY_02')">
+              <rect x="195" y="73" width="70" height="44" rx="8" fill="#0b151a" stroke="#f5b942" stroke-width="1.8"/>
+              <text x="230" y="93" text-anchor="middle" fill="#f5b942" font-size="10" font-weight="bold">RELAY_02</text>
+              <text x="230" y="107" text-anchor="middle" fill="#76a690" font-size="8.5">TAP SCAN</text>
+            </g>
+
+            <!-- RELAY_03 -->
+            <g class="topo-node" onclick="inspectTopoNode('RELAY_03')">
+              <rect x="195" y="130" width="70" height="44" rx="8" fill="#0b151a" stroke="#f5b942" stroke-width="1.8"/>
+              <text x="230" y="150" text-anchor="middle" fill="#f5b942" font-size="10" font-weight="bold">RELAY_03</text>
+              <text x="230" y="164" text-anchor="middle" fill="#76a690" font-size="8.5">TAP SCAN</text>
+            </g>
+
+            <!-- NODE_C -->
+            <g class="topo-node" onclick="inspectTopoNode('NODE_C')">
+              <rect x="372" y="68" width="72" height="54" rx="8" fill="#171308" stroke="#f5b942" stroke-width="2"/>
+              <text x="408" y="92" text-anchor="middle" fill="#f5b942" font-size="11" font-weight="bold">NODE_C</text>
+              <text x="408" y="108" text-anchor="middle" fill="#76a690" font-size="9">CACHE</text>
+            </g>
+          </svg>
+        </div>
+      `;
+
+      const chips = ["ROUTE", "NODE_A", "RELAY_01", "RELAY_02", "RELAY_03", "NODE_C"];
+      const chipsWrap = document.getElementById("chips-wrap");
+      chipsWrap.innerHTML = "";
+      chips.forEach((word) => {
+        const btn = document.createElement("button");
+        btn.className = "chip-btn" + (word === "ROUTE" ? " amber-chip" : "");
+        btn.textContent = word;
+        btn.onclick = () => appendChipToken(word);
+        chipsWrap.appendChild(btn);
+      });
+
+      clearLog();
+      logLine("> SYS_ERR 403: DIRECT TRANSMISSION A -> C BLOCKED BY AI SENTINEL.", "log-err");
+      logLine("> TAP RELAYS ON MAP TO IDENTIFY AN ONLINE SUB-NODE.", "log-warn");
+
+      const inp = document.getElementById("cmd-input");
+      inp.placeholder = "ROUTE NODE_A RELAY_0X NODE_C";
+      clearInput();
+      updateHUD();
+    }
+
+    function inspectTopoNode(nodeId) {
+      SoundFX.scan();
+      if (nodeId === "NODE_A") {
+        logLine("> [NODE_A] ORIGIN TERMINAL // READY FOR TRANSMISSION.", "log-sys");
+      } else if (nodeId === "NODE_C") {
+        logLine("> [NODE_C] RESISTANCE SUPPLY CACHE // AWAITING DECRYPTED PACKET.", "log-sys");
+      } else {
+        const status = state.s2Relays[nodeId];
+        if (status === "ONLINE") {
+          logLine(`> [${nodeId}] STATUS: ONLINE // ROUTE_OK (0% PACKET LOSS)`, "log-ok");
+        } else if (status === "OFFLINE") {
+          logLine(`> [${nodeId}] STATUS: OFFLINE // PACKET LOSS 100% (DEAD LINK)`, "log-warn");
+        } else {
+          logLine(`> [${nodeId}] STATUS: SYS_ERR 403 // AI SENTINEL FIREWALL ACTIVE`, "log-err");
+        }
+      }
+    }
+
+    function handleStage2(raw) {
+      const norm = raw.toUpperCase().replace(/\s+/g, " ").trim();
+      const expected = `ROUTE NODE_A ${state.s2SafeRelay} NODE_C`;
+      if (norm === expected) {
+        SoundFX.coin();
+        triggerGlitch();
+
+        const mapIdx = state.s2SafeRelay === "RELAY_01" ? "r1" : state.s2SafeRelay === "RELAY_02" ? "r2" : "r3";
+        const pA = document.getElementById(`path-${mapIdx}-a`);
+        const pC = document.getElementById(`path-${mapIdx}-c`);
+        if (pA) pA.classList.add("active-path");
+        if (pC) pC.classList.add("active-path");
+
+        state.cleared.s2 = true;
+        if (state.coins < 1) state.coins = 1;
+        if (state.checkpoint < 3) state.checkpoint = 3;
+        saveProgress();
+        updateHUD();
+
+        logLine("> SUPPLY CACHE DECRYPTED! +1 COIN BANKED & STAGE 3 CHECKPOINT SAVED!", "log-ok");
+        setTimeout(() => loadStage3(), 1100);
+      } else {
+        state.attempts--;
+        SoundFX.error();
+        triggerShake();
+        updateHUD();
+        if (state.attempts <= 0) {
+          logLine("> FIREWALL LOCKOUT. MISSION TERMINATED.", "log-err");
+          setTimeout(() => showEndScreen(), 850);
+        } else {
+          logLine(`> ERR 403: INVALID OR BLOCKED ROUTE. CHECK RELAY DIAGNOSTICS (${state.attempts} left)`, "log-err");
+        }
+      }
+    }
+
+    /* =========================================================================
+       9. STAGE 3: MAINFRAME CLI BREACH (Harder Scrambled Intel)
+       ========================================================================= */
+    function loadStage3() {
+      clearAllTimers();
+      state.stage = 3;
+      setTheme("theme-stage3");
+      showScreen("screen-play");
+
+      document.getElementById("hud-node").textContent = "NODE 03 // MAINFRAME INTRUSION";
+      document.getElementById("stage-title").textContent = "STAGE 3: MAINFRAME CLI BREACH";
+      document.getElementById("stage-sub").textContent =
+        "Extract the parameters from the scrambled packet log and handshake header. Assemble the exact CLI command to breach the mainframe.";
+
+      state.s3Template = S3_TEMPLATES[Math.floor(Math.random() * S3_TEMPLATES.length)];
+      state.s3AuthKey = randomHex(4);
+
+      const tpl = state.s3Template;
+      // Build scrambled packet lines so parameters do NOT appear in command order
+      const packetLines = [
+        `[PKT_0x1A] CMD_VERB :: <span>${tpl.verb}</span>`,
+        ...tpl.flags.map((f, i) => `[PKT_0x2${i + 2}] ${f.desc} (${f.key}) :: <span>${f.val}</span>`),
+        `[PKT_0x4F] AUTH_BINDING :: <span>${tpl.authFlag}</span> (see handshake header)`,
+        tpl.modeFlag
+          ? `[PKT_0x5C] OVERRIDE_SWITCH :: <span>${tpl.modeFlag}</span> (required)`
+          : `[PKT_0x5C] OVERRIDE_SWITCH :: <span>NONE</span>`
+      ];
+      const scrambledLines = shuffle(packetLines);
+
+      document.getElementById("stage-visual").innerHTML = `
+        <div class="intel-packet">
+          <div class="spec-header">INTERCEPTED PACKET LOG // UNORDERED</div>
+          ${scrambledLines.map((line) => `<div class="intel-line">${line}</div>`).join("")}
+        </div>
+
+        <div class="handshake-box" style="margin-top:7px;">
+          <span class="handshake-label">INTERCEPTED HANDSHAKE HEADER // HEX_SIG:</span>
+          <span class="handshake-val">0x${state.s3AuthKey}</span>
+        </div>
+
+        <div class="schema-box" style="margin-top:7px;">
+          SYNTAX GUIDE: <code>${tpl.schema}</code>
+        </div>
+      `;
+
+      // Mobile helper bar: punctuation only
+      const chipsWrap = document.getElementById("chips-wrap");
+      chipsWrap.innerHTML = "";
+      ["--", "=", "_", "--force"].forEach((sym) => {
+        const btn = document.createElement("button");
+        btn.className = "chip-btn mini-chip";
+        btn.textContent = sym;
+        btn.onclick = () => {
+          const inp = document.getElementById("cmd-input");
+          SoundFX.click();
+          if (sym === "--force") {
+            const cur = inp.value.trim();
+            inp.value = cur ? `${cur} --force` : "--force";
+          } else if (sym === "--") {
+            const val = inp.value;
+            inp.value = val && !val.endsWith(" ") ? `${val} --` : `${val}--`;
+          } else {
+            inp.value = inp.value + sym;
+          }
+          inp.focus();
+        };
+        chipsWrap.appendChild(btn);
+      });
+
+      clearLog();
+      logLine("> STAGE 3 CHECKPOINT ACTIVE (1 COIN SAFELY BANKED).", "log-ok");
+      logLine("> PARSE PACKET LOG + HANDSHAKE HEADER TO BREACH MAINFRAME.", "log-warn");
+
+      const inp = document.getElementById("cmd-input");
+      inp.placeholder = "Type full CLI command...";
+      clearInput();
+      updateHUD();
+    }
+
+    function handleStage3(raw) {
+      const tpl = state.s3Template;
+      const tokens = raw.trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return;
+
+      const verb = tokens[0].toLowerCase();
+      if (verb !== tpl.verb) {
+        SoundFX.error();
+        triggerShake();
+        logLine(`> SYNTAX_ERR: UNRECOGNIZED COMMAND VERB "${tokens[0]}". CHECK PACKET LOG.`, "log-err");
+        return;
+      }
+
+      // Parse flags (accepts flags in any order, case-insensitive keys/values)
+      const parsedFlags = {};
+      let hasModeFlag = false;
+      for (let i = 1; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (tok.toLowerCase() === "--force") {
+          hasModeFlag = true;
+        } else if (tok.includes("=")) {
+          const eqIdx = tok.indexOf("=");
+          const k = tok.slice(0, eqIdx).toLowerCase();
+          const v = tok.slice(eqIdx + 1).toLowerCase();
+          parsedFlags[k] = v;
+        } else {
+          SoundFX.error();
+          triggerShake();
+          logLine(`> SYNTAX_ERR: MALFORMED ARGUMENT "${tok}". EXPECTED --flag=value`, "log-err");
+          return;
+        }
+      }
+
+      const missingOrBad = [];
+
+      // Check standard flags without leaking values
+      tpl.flags.forEach((f) => {
+        const provided = parsedFlags[f.key];
+        if (!provided) {
+          missingOrBad.push(`MISSING ${f.key}`);
+        } else if (provided !== f.val.toLowerCase()) {
+          missingOrBad.push(`INVALID VALUE FOR ${f.key}`);
+        }
+      });
+
+      // Check auth flag (accepts with or without leading 0x)
+      const authProvided = parsedFlags[tpl.authFlag];
+      const expectedHex = state.s3AuthKey.toLowerCase();
+      if (!authProvided) {
+        missingOrBad.push(`MISSING ${tpl.authFlag}`);
+      } else if (authProvided !== expectedHex && authProvided !== `0x${expectedHex}`) {
+        missingOrBad.push(`BAD HEX SIGNATURE FOR ${tpl.authFlag}`);
+      }
+
+      // Check --force if required
+      if (tpl.modeFlag && !hasModeFlag) {
+        missingOrBad.push(`MISSING ${tpl.modeFlag}`);
+      }
+
+      if (missingOrBad.length > 0) {
+        SoundFX.error();
+        triggerShake();
+        logLine(`> REJECTED: ${missingOrBad.join(" // ")}`, "log-err");
+        return;
+      }
+
+      // Success!
+      clearAllTimers();
+      SoundFX.coin();
+      triggerGlitch();
+      state.cleared.s3 = true;
+      if (state.coins < 2) state.coins = 2;
+      if (state.checkpoint < 4) state.checkpoint = 4;
+      saveProgress();
+      updateHUD();
+
+      logLine("> MAINFRAME BREACHED! +1 COIN BANKED (2/3) & STAGE 4 CHECKPOINT SAVED!", "log-ok");
+      setTimeout(() => loadStage4(), 1150);
+    }
+
+    /* =========================================================================
+       10. STAGE 4: ZERO-HINT AI CORE BOSS FIGHT
+           Phase 4A: Zero-Hint Recon (No Timer)
+           Phase 4B: Moving Firewall + Unique Shutdown Verbs (No Countdown Timer)
+           Phase 4C: 55s AI Counterhack Timer + Kill-Switch with Scrollable AUTH_KEY
+       ========================================================================= */
+    function loadStage4() {
+      clearAllTimers();
+      state.stage = 4;
+      state.s4Phase = "A";
+      state.s4UsedVerbs = [];
+      state.s4ActiveIndex = 0;
+      state.s4RotTimeLeft = 14;
+      state.s4TimeLeft = 120;
+
+      // Pick 3 distinct defense modules
+      const pickedDefs = shuffle(S4_DEFENSES_POOL).slice(0, 3).map((d) => ({
+        ...d,
+        alive: true
+      }));
+      state.s4Defenses = pickedDefs;
+      state.s4Vulns = shuffle(S4_VULN_POOL).slice(0, 2);
+      state.s4AuthKey = S4_KEY_POOL[Math.floor(Math.random() * S4_KEY_POOL.length)];
+
+      setTheme("theme-stage4");
+      showScreen("screen-play");
+
+      document.getElementById("hud-node").textContent = "NODE 04 // AI CORE INTRUSION";
+      document.getElementById("stage-title").textContent = "STAGE 4: CENTRAL AI CORE";
+      document.getElementById("stage-sub").textContent = "ENTER A COMMAND";
+
+      // No helper chips on Stage 4
+      document.getElementById("chips-wrap").innerHTML = "";
+
+      clearLog();
+      logLine("> CONNECTED TO AI_CORE_ROOT // LAYER 4.", "log-violet");
+      logLine("> ENTER A COMMAND.", "log-sys");
+
+      const inp = document.getElementById("cmd-input");
+      inp.placeholder = "Enter a command...";
+      clearInput();
+      updateHUD();
+      renderStage4Visual();
+    }
+
+    function renderStage4Visual() {
+      const counterhackHTML = state.s4Phase === "C" ? `
+        <div class="counterhack-strip">
+          <div class="counterhack-alert">⚠ AI COUNTERHACK DETECTED // DEPLOY FINAL KILL-SWITCH ⚠</div>
+          <div class="timer-strip" style="background:transparent; border:none; padding:2px 0;">
+            <div class="progress-wrap">
+              <div class="progress-label">
+                <span>COUNTERHACK PROGRESS</span>
+                <span id="s4-trace-pct">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="s4-progress-fill"></div>
+              </div>
+            </div>
+            <div class="timer-digits" id="s4-timer-digits">02:00</div>
+          </div>
+        </div>
+      ` : "";
+
+      let rotLabel = "AWAITING DIAGNOSTICS";
+      if (state.s4Phase === "B") {
+        rotLabel = `SHIFT IN ${state.s4RotTimeLeft}s`;
+      } else if (state.s4Phase === "C") {
+        rotLabel = "ALL FIREWALLS DOWN";
+      }
+
+      const fwItemsHTML = state.s4Defenses.map((def, idx) => {
+        if (state.s4Phase === "A") {
+          return `
+            <div class="fw-item">
+              <span>[ UNKNOWN MODULE 0${idx + 1} ]</span>
+              <span class="fw-badge blind">UNSCANNED</span>
+            </div>
+          `;
+        }
+        if (!def.alive) {
+          return `
+            <div class="fw-item terminated">
+              <span>${def.id}</span>
+              <span class="fw-badge down">TERMINATED</span>
+            </div>
+          `;
+        }
+        const isExposed = state.s4Phase === "B" && idx === state.s4ActiveIndex;
+        return `
+          <div class="fw-item ${isExposed ? "active-target" : ""}">
+            <span>${def.id}</span>
+            <span class="fw-badge ${isExposed ? "exposed" : "shielded"}">
+              ${isExposed ? "EXPOSED" : "SHIELDED"}
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      const rotPct = state.s4Phase === "B" ? Math.round((state.s4RotTimeLeft / 14) * 100) : 0;
+
+      document.getElementById("stage-visual").innerHTML = `
+        ${counterhackHTML}
+        <div class="firewall-monitor" id="fw-monitor">
+          <div class="fw-top">
+            <span>MOVING FIREWALL MONITOR</span>
+            <span id="fw-rot-text">${rotLabel}</span>
+          </div>
+          <div class="fw-rot-bar">
+            <div class="fw-rot-fill" id="fw-rot-fill" style="width:${rotPct}%"></div>
+          </div>
+          <div class="fw-list">${fwItemsHTML}</div>
+        </div>
+      `;
+
+      if (state.s4Phase === "C") updateStage4TimerUI();
+    }
+
+    function startFirewallRotation() {
+      if (state.s4RotTimer) clearInterval(state.s4RotTimer);
+      state.s4RotTimeLeft = 14;
+      pickNextExposedDefense(false);
+      renderStage4Visual();
+
+      state.s4RotTimer = setInterval(() => {
+        if (state.s4Phase !== "B") {
+          clearInterval(state.s4RotTimer);
+          state.s4RotTimer = null;
+          return;
+        }
+        state.s4RotTimeLeft--;
+        if (state.s4RotTimeLeft <= 0) {
+          state.s4RotTimeLeft = 14;
+          pickNextExposedDefense(true);
+        }
+        const txt = document.getElementById("fw-rot-text");
+        const fill = document.getElementById("fw-rot-fill");
+        if (txt) txt.textContent = `SHIFT IN ${state.s4RotTimeLeft}s`;
+        if (fill) fill.style.width = `${Math.round((state.s4RotTimeLeft / 14) * 100)}%`;
+        renderStage4Visual();
+      }, 1000);
+    }
+
+    function pickNextExposedDefense(advance) {
+      const aliveIndices = state.s4Defenses
+        .map((d, i) => (d.alive ? i : -1))
+        .filter((i) => i !== -1);
+      if (!aliveIndices.length) return;
+
+      if (!advance) {
+        if (!aliveIndices.includes(state.s4ActiveIndex)) {
+          state.s4ActiveIndex = aliveIndices[0];
+        }
+        return;
+      }
+
+      if (aliveIndices.length === 1) {
+        state.s4ActiveIndex = aliveIndices[0];
+      } else {
+        const currPos = aliveIndices.indexOf(state.s4ActiveIndex);
+        state.s4ActiveIndex = aliveIndices[(currPos + 1) % aliveIndices.length];
+      }
+    }
+
+    function startStage4CounterhackTimer() {
+      if (state.s4Timer) clearInterval(state.s4Timer);
+      state.s4TimeLeft = 120;
+      SoundFX.alarm();
+      renderStage4Visual();
+
+      state.s4Timer = setInterval(() => {
+        state.s4TimeLeft--;
+        updateStage4TimerUI();
+        if (state.s4TimeLeft <= 0) {
+          showCheckpointOverlay(
+            "AI COUNTERHACK COMPLETE",
+            "The AI Core counter-breached your terminal, but your 2 Coins are safely banked! Retry Stage 4 with a fresh seed or extract now."
+          );
+        }
+      }, 1000);
+    }
+
+    function updateStage4TimerUI() {
+      const s = Math.max(0, state.s4TimeLeft);
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      const pct = Math.min(100, Math.round(((120 - s) / 120) * 100));
+      const dEl = document.getElementById("s4-timer-digits");
+      const pEl = document.getElementById("s4-trace-pct");
+      const fEl = document.getElementById("s4-progress-fill");
+      if (dEl) dEl.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      if (pEl) pEl.textContent = `${pct}%`;
+      if (fEl) fEl.style.width = `${pct}%`;
+    }
+
+    function handleStage4(raw) {
+      const clean = raw.trim();
+      const lower = clean.toLowerCase();
+      const tokens = lower.split(/\s+/).filter(Boolean);
+      if (!tokens.length) return;
+
+      if (tokens[0] === "help" || tokens[0] === "?") {
+        SoundFX.error();
+        logLine("> ERR: HELP DAEMON PURGED. RUN DIAGNOSTICS.", "log-err");
+        return;
+      }
+
+      /* ---------- PHASE 4A: ZERO-HINT RECON ---------- */
+      if (state.s4Phase === "A") {
+        const isRecon = tokens.some((t) => S4_RECON_VERBS.includes(t.replace(/^-+/, "")));
+        if (!isRecon) {
+          SoundFX.error();
+          triggerShake();
+          const isAttack = tokens.some((t) =>
+            S4_SHUTDOWN_VERBS.includes(t) || S4_EXPLOIT_VERBS.includes(t)
+          );
+          if (isAttack) {
+            logLine("> ERR: TARGETS UNKNOWN. NO SYSTEM MAP IN MEMORY.", "log-err");
+          } else {
+            logLine(`> ERR: COMMAND "${clean}" NOT APPLICABLE IN BLIND STATE.`, "log-err");
+          }
+          return;
+        }
+
+        // Recon succeeded! Dump realistic diagnostic output with AUTH_KEY
+        SoundFX.scan();
+        triggerGlitch();
+        state.s4Phase = "B";
+
+        document.getElementById("stage-sub").textContent =
+          "ADAPTIVE HEURISTICS ACTIVE // ZERO-REPEAT SIGNATURE PROTOCOL";
+
+        logLine("> --- DIAGNOSTIC DUMP // AI_CORE_ROOT ---", "log-violet");
+        logLine(`> ACTIVE DEFENSES: ${state.s4Defenses.map((d) => d.id).join(" | ")}`, "log-warn");
+        logLine(`> CORE VULNERABILITIES: ${state.s4Vulns.join(" | ")}`, "log-ok");
+        logLine(
+          `> SESSION AUTH_KEY: <span class="log-key">${state.s4AuthKey}</span> (LOGGED FOR FINAL OVERRIDE)`,
+          "log-sys",
+          true
+        );
+        logLine("> FIREWALL ROTATION ENGAGED. TERMINATE EXPOSED MODULES.", "log-violet");
+
+        startFirewallRotation();
+        return;
+      }
+
+      /* ---------- PHASE 4B: MOVING FIREWALL + UNIQUE SHUTDOWN VERBS ---------- */
+      if (state.s4Phase === "B") {
+        // Allow re-running recon gently without resetting
+        if (tokens.length === 1 && S4_RECON_VERBS.includes(tokens[0])) {
+          SoundFX.scan();
+          const aliveList = state.s4Defenses.filter((d) => d.alive).map((d) => d.id).join(", ");
+          logLine(`> LIVE DEFENSES: ${aliveList} // VULNS: ${state.s4Vulns.join(", ")}`, "log-sys");
+          return;
+        }
+
+        // Handle two-word shutdown verbs like "force close" or "shut down"
+        let matchedVerb = null;
+        if (lower.startsWith("force close")) {
+          matchedVerb = "force_close";
+        } else if (lower.startsWith("shut down")) {
+          matchedVerb = "shutdown";
+        } else {
+          for (const t of tokens) {
+            if (S4_SHUTDOWN_VERBS.includes(t)) {
+              matchedVerb = t;
+              break;
+            }
+          }
+        }
+
+        // Match target defense module
+        let matchedDefIdx = -1;
+        for (let i = 0; i < state.s4Defenses.length; i++) {
+          const def = state.s4Defenses[i];
+          const idLower = def.id.toLowerCase();
+          const idSpaced = idLower.replace(/_/g, " ");
+          if (
+            lower.includes(idLower) ||
+            lower.includes(idSpaced) ||
+            def.keywords.some((kw) => tokens.includes(kw))
+          ) {
+            matchedDefIdx = i;
+            break;
+          }
+        }
+
+        if (!matchedVerb) {
+          SoundFX.error();
+          triggerShake();
+          logLine("> ERR: NO RECOGNIZED SHUTDOWN COMMAND DETECTED.", "log-err");
+          return;
+        }
+
+        if (matchedDefIdx === -1) {
+          SoundFX.error();
+          triggerShake();
+          logLine("> ERR: SPECIFY AN ACTIVE DEFENSE MODULE NAME.", "log-err");
+          return;
+        }
+
+        const targetDef = state.s4Defenses[matchedDefIdx];
+        if (!targetDef.alive) {
+          SoundFX.error();
+          logLine(`> INFO: ${targetDef.id} IS ALREADY TERMINATED.`, "log-warn");
+          return;
+        }
+
+        if (matchedDefIdx !== state.s4ActiveIndex) {
+          SoundFX.error();
+          triggerShake();
+          logLine(`> ERR_DEFLECTED: ${targetDef.id} IS SHIELDED. WAIT FOR EXPOSURE WINDOW.`, "log-err");
+          return;
+        }
+
+        // Check unique shutdown verb rule
+        const verbLabel = matchedVerb.replace("_", " ").toUpperCase();
+        if (state.s4UsedVerbs.includes(matchedVerb)) {
+          SoundFX.error();
+          triggerShake();
+          logLine(
+            `> ERR_ADAPTED: "${verbLabel}" TOKEN ALREADY CLAIMED — AI COUNTERED THAT SIGNATURE. USE A DIFFERENT SHUTDOWN WORD.`,
+            "log-err"
+          );
+          return;
+        }
+
+        // Terminate exposed defense!
+        state.s4UsedVerbs.push(matchedVerb);
+        targetDef.alive = false;
+        SoundFX.powerDown();
+        triggerGlitch();
+        logLine(`> [OK] ${targetDef.id} TERMINATED VIA "${verbLabel}".`, "log-ok");
+
+        const remaining = state.s4Defenses.filter((d) => d.alive);
+        if (remaining.length === 0) {
+          // Transition to Phase 4C!
+          if (state.s4RotTimer) { clearInterval(state.s4RotTimer); state.s4RotTimer = null; }
+          state.s4Phase = "C";
+          document.getElementById("stage-sub").textContent =
+            "ALL DEFENSES DOWN // EXECUTE WITH AUTH_KEY & VULNERABILITY";
+          logLine("> ALL FIREWALLS BREACHED! AI COUNTERHACK INITIATED (120s)!", "log-err");
+          logLine("> EXECUTE FINAL COMMAND USING AUTH_KEY AND VULNERABILITY.", "log-warn");
+          startStage4CounterhackTimer();
+        } else {
+          state.s4RotTimeLeft = 14;
+          pickNextExposedDefense(false);
+          renderStage4Visual();
+        }
+        return;
+      }
+
+      /* ---------- PHASE 4C: 55s COUNTERHACK FINAL KILL-SWITCH ---------- */
+      if (state.s4Phase === "C") {
+        const hasExploitVerb = tokens.some((t) => S4_EXPLOIT_VERBS.includes(t));
+        const normalizedNoDash = lower.replace(/[-_\s]/g, "");
+
+        const hasVuln = state.s4Vulns.some((v) => {
+          const vNorm = v.toLowerCase().replace(/[-_\s]/g, "");
+          return normalizedNoDash.includes(vNorm);
+        });
+
+        const keyNorm = state.s4AuthKey.toLowerCase().replace(/[-_\s]/g, "");
+        const hasKey = normalizedNoDash.includes(keyNorm);
+
+        if (!hasExploitVerb) {
+          SoundFX.error();
+          triggerShake();
+          logLine("> ERR: INCLUDE AN EXPLOIT / LAUNCH COMMAND TO TRIGGER THE KILL-SWITCH.", "log-err");
+          return;
+        }
+
+        if (!hasVuln) {
+          SoundFX.error();
+          triggerShake();
+          logLine("> ERR: MISSING CORE VULNERABILITY.", "log-err");
+          return;
+        }
+
+        if (!hasKey) {
+          SoundFX.error();
+          triggerShake();
+          logLine("> ERR_AUTH: MISSING SESSION AUTH_KEY.", "log-err");
+          return;
+        }
+
+        // VICTORY! 3/3 COINS!
+        clearAllTimers();
+        SoundFX.shatter();
+        setTimeout(() => SoundFX.victory(), 350);
+        triggerGlitch();
+
+        state.cleared.s4 = true;
+        state.coins = 3;
+        saveProgress();
+        updateHUD();
+
+        logLine("> KILL-SWITCH ACCEPTED! AI CORE SHATTERED — HUMANITY PREVAILS!", "log-ok");
+        logLine("> +1 COIN BANKED (3/3 MAX) // ELITE ARCHITECT STATUS ACHIEVED!", "log-ok");
+        setTimeout(() => showEndScreen(), 1300);
+      }
+    }
+
+    /* =========================================================================
+       11. MASTER EXECUTE DISPATCHER & BOOTSTRAP
+       ========================================================================= */
+    function handleExecute() {
+      const inp = document.getElementById("cmd-input");
+      const raw = inp.value.trim();
+      if (!raw) return;
+
+      state.lastCommand = raw;
+      SoundFX.click();
+      logLine(`$ ${raw}`, "log-sys");
+      clearInput();
+
+      if (state.stage === 1) handleStage1(raw);
+      else if (state.stage === 2) handleStage2(raw);
+      else if (state.stage === 3) handleStage3(raw);
+      else if (state.stage === 4) handleStage4(raw);
+    }
+
+    window.onload = function () {
+      loadProgress();
+      updateHUD();
+      updateStartResumeButton();
+
+      const inp = document.getElementById("cmd-input");
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleExecute();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          recallLastCommand();
+        }
+      });
+    };
+  </script>
+</body>
+</html>

@@ -272,9 +272,27 @@ const GAME_CONTENT = {
       "faq": []
     },
     "2": {
-      "status": "draft",
-      "location": "",
-      "rules": [],
+      "status": "final",
+      "location": "Anywhere — smartphone or computer.",
+      "unlockAt": "2027-01-09T16:00:00-06:00",
+      "preview": "The Resistance has detected a potential weakness in the Overlord's network. Mission parameters are classified.",
+      "reward": "Maximum reward: 3 Ingenuity coins.",
+      "rules": [
+        "Infiltrate the AI Overlord's network and compromise four progressively secured systems using the Resistance Override Terminal.",
+        "1 Ingenuity coin — Successfully complete Stages 1 and 2.",
+        "2 Ingenuity coins — Successfully complete Stage 3.",
+        "3 Ingenuity coins — Successfully complete Stage 4.",
+        "Unlimited attempts are permitted. Checkpoints are automatically established upon earning your first and second coins.",
+        "You may extract at any time after earning your first coin and return later to continue from your checkpoint using the same device and browser.",
+        "Report your result to the Glorious Liaison to claim your coins. Present your Mission Debrief screen if available. Coin awards are on the honor system and may only be claimed during the competition.",
+        "Maximum cumulative reward of 3 Ingenuity coins per participant. Additional coins are awarded only when you improve your reward tier."
+      ],
+      "gameUrl": "override/",
+      "hideFaq": true,
+      "spirit": [
+        "Resourcefulness, experimentation and independent problem-solving are encouraged.",
+        "Providing completed solutions to other contestants, manipulating the scoring system or falsely representing your accomplishments constitutes cheating."
+      ],
       "faq": []
     },
     "3": {
