@@ -23,26 +23,41 @@ function escapeRequirements(path, survivors){
   return ESCAPE_PATHS[path].costs.map(v=>Math.ceil(v*(3*survivors+1)/4));
 }
 const survivorCount=$('survivor-count');
-for(let n=2;n<=30;n++){
+let teamEscape=false;
+for(let n=3;n<=30;n++){
   const option=el('option','',n+' survivors');
   option.value=String(n);
   survivorCount.append(option);
 }
 function updateEscape(){
   const key=document.querySelector('input[name="escape-path"]:checked').value;
-  const n=Number(survivorCount.value);
+  const n=teamEscape?Number(survivorCount.value):1;
   const costs=escapeRequirements(key,n);
   $('escape-result-title').textContent=ESCAPE_PATHS[key].name+' · '+(n===1?'Solo':n+' survivors');
   $('escape-result-description').textContent=n===1?'You need these coin values to escape.':'Your entire team needs these combined coin values to escape.';
   ['brute','cunning','ingenuity','influence'].forEach((c,i)=>$('cost-'+c).textContent=String(costs[i]));
   $('escape-total').textContent=String(costs.reduce((sum,c)=>sum+c,0));
-  $('survivor-minus').disabled=n===1;
+  $('survivor-minus').disabled=n<=2;
   $('survivor-plus').disabled=n===30;
 }
 document.querySelectorAll('input[name="escape-path"]').forEach(input=>input.addEventListener('change',updateEscape));
 survivorCount.addEventListener('change',updateEscape);
-$('survivor-minus').addEventListener('click',()=>{survivorCount.value=String(Math.max(1,Number(survivorCount.value)-1));updateEscape();});
+$('survivor-minus').addEventListener('click',()=>{survivorCount.value=String(Math.max(2,Number(survivorCount.value)-1));updateEscape();});
 $('survivor-plus').addEventListener('click',()=>{survivorCount.value=String(Math.min(30,Number(survivorCount.value)+1));updateEscape();});
+function setEscapeMode(team){
+  teamEscape=team;
+  $('escape-heading').textContent=team?'Team Escape':'Solo Escape';
+  $('escape-intro').textContent=team?'Plan your combined coin requirements. Individual prize scores remain separate.':'Choose your path and earn the coins you need to survive.';
+  $('escape-team-size').hidden=!team;
+  $('escape-team-details').hidden=!team;
+  $('escape-pooling-note').hidden=!team;
+  $('solo-mode').className=team?'team-link':'planner-link';
+  $('team-mode').className=team?'planner-link':'team-link';
+  $('solo-mode').removeAttribute('aria-current');
+  $('team-mode').removeAttribute('aria-current');
+  $(team?'team-mode':'solo-mode').setAttribute('aria-current','page');
+  updateEscape();
+}
 updateEscape();
 
 function eventNow(){
@@ -264,7 +279,9 @@ function render(){
       p.append(panel);
     }
 
-  }else if(!['home','briefing','directory','escape'].includes(view)){
+  }else if(view==='escape'){
+    setEscapeMode(route[1]==='team');
+  }else if(!['home','briefing','directory'].includes(view)){
     view='home';
   }
 
