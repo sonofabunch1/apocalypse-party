@@ -138,8 +138,16 @@ const GAME_CONTENT = {
     },
     "5": {
       "status": "draft",
-      "location": "",
-      "rules": [],
+      "location": "Backyard — designated throwing area.",
+      "rules": [
+        "An attempt consists of exactly three throws using the provided Bucket Golf balls.",
+        "Score points for successful throws into the designated buckets. Multiple successful throws into the same bucket can earn points.",
+        "After three throws, the attempt is complete. You may retry without limit, but each new attempt starts from zero points.",
+        "Your highest qualifying attempt determines your reward, up to a lifetime maximum of 3 Brute coins. Scores from separate attempts do not combine.",
+        "Bucket point values and the point thresholds for 1, 2 and 3 coins will be confirmed after the throwing area is set up.",
+        "Report your completed attempt and previous reward to the Glorious Liaison."
+      ],
+      "hideFaq": true,
       "faq": []
     }
   },
@@ -267,8 +275,11 @@ const GAME_CONTENT = {
   "ingenuity": {
     "1": {
       "status": "draft",
-      "location": "",
-      "rules": [],
+      "location": "To be announced.",
+      "rules": [
+        "Mission parameters are being finalized. This challenge will offer three progressively challenging reward tiers, up to a maximum of 3 Ingenuity coins."
+      ],
+      "hideFaq": true,
       "faq": []
     },
     "2": {
@@ -291,6 +302,7 @@ const GAME_CONTENT = {
       "hideFaq": true,
       "spirit": [
         "Resourcefulness, experimentation and independent problem-solving are encouraged.",
+        "AI assistance is not considered cheating.",
         "Providing completed solutions to other contestants, manipulating the scoring system or falsely representing your accomplishments constitutes cheating."
       ],
       "faq": []
@@ -308,6 +320,7 @@ const GAME_CONTENT = {
         "3 COINS — Generate an AI video exactly five seconds long showing a recognizable party guest playing rock-paper-scissors against a robot and winning with scissors.",
         "Any AI generation platform may be used.",
         "Unlimited attempts are permitted.",
+        "Obtain permission from every recognizable guest whose likeness you use.",
         "All submissions must be appropriate for display on the party television.",
         "Upload your completed submission to the designated album using the QR code below.",
         "Report your successful submission to Andy to claim your coins.",
@@ -381,6 +394,7 @@ const GAME_CONTENT = {
         "Develop, discover or assemble a food ration suitable for survival in an AI apocalypse.",
         "Entries may be prepared before the party or assembled during the event.",
         "Commercially available products, homemade creations and creative combinations are permitted.",
+        "Thoughtful preparation before the event and exceptional effort are valued during judging.",
         "All submissions must be safe for human consumption.",
         "Participants will be given one opportunity to present their ration and explain why it is ideal for survival to both the Glorious Liaison and AI Overlord simultaneously.",
         "The Glorious Liaison and AI Overlord will collaboratively evaluate the submission and determine the number of Ingenuity coins awarded, up to a maximum of 3.",
@@ -450,7 +464,7 @@ const GAME_CONTENT = {
         "2–3 players: Sector 4 = 1 coin; Sector 5 = 2 coins; Sector 6 = 3 coins.",
         "4–6 players: Sector 3 = 1 coin; Sector 4 = 2 coins; Sector 5 = 3 coins.",
         "7–8 players: Sector 2 = 1 coin; Sector 3 = 2 coins; Sector 4 = 3 coins.",
-        "Unlimited attempts are permitted. You may change crew members between attempts. Maximum cumulative reward of 3 Influence coins per participant.",
+        "Unlimited attempts are permitted. You may change crew members between attempts. Your highest qualifying result determines your reward, with a lifetime maximum of 3 Influence coins. Additional coins are awarded only when you improve your reward tier.",
         "Report your crew members, crew size and highest sector reached to the Glorious Liaison."
       ],
       "hideFaq": true,

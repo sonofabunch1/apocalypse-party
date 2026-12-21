@@ -14,3 +14,40 @@
   border-radius: 6px;
 }
 .dossier-button:hover { background: #254b39; }
+
+/* Escape planner: uses the existing survival terminal palette. */
+.victories{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.victory{border:1px solid var(--line);padding:14px;background:#141b20}
+.victory h3{margin:0 0 6px;color:var(--accent)}
+.planner-link{display:inline-block;padding:10px 14px;background:#203334;border:1px solid var(--accent);color:var(--ink);text-decoration:none;font-weight:650}
+.planner-link:hover{background:#2b4242}
+.escape-options{padding:0;margin:0;border:0;min-width:0}
+.escape-options legend,.escape-size>label{font-weight:700;font-size:1.05rem;margin-bottom:12px;display:block}
+.escape-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.escape-option{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;border:1px solid var(--line);padding:12px;background:#141b20;min-height:70px}
+.escape-option input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.escape-option:has(input:checked){border-color:var(--accent);background:#213233}
+.escape-option:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.escape-option strong,.escape-option small{display:block}
+.escape-option small{color:var(--muted);font-size:.8rem;line-height:1.4;margin-top:3px}
+.escape-size{margin:24px 0}
+.size-controls{display:flex;gap:7px;max-width:340px;align-items:stretch}
+.size-controls button,.size-controls select{background:#141b20;border:1px solid var(--line);color:var(--ink);min-height:46px}
+.size-controls button{width:46px;font-size:1.35rem;flex:none}
+.size-controls button:disabled{opacity:.4;cursor:default}
+.size-controls select{flex:1;min-width:0;padding:8px 10px}
+.escape-result{border-top:1px solid var(--line);padding-top:20px}
+.escape-result h2{margin:0}
+.escape-result p{font-size:.9rem;margin:4px 0 14px}
+.coin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.coin-cost{border:1px solid var(--line);border-top:3px solid var(--cat);padding:10px 5px;text-align:center;background:#141b20;min-width:0}
+.coin-cost span{display:block;color:var(--cat);font-size:.81rem;font-weight:700}
+.coin-cost strong{display:block;font:700 clamp(1.55rem,5vw,2.15rem) var(--mono);margin-top:6px}
+.escape-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.escape-total strong{font:700 1.8rem var(--mono);color:var(--accent)}
+.escape-details{margin-top:16px;color:var(--muted);font-size:.86rem}
+.escape-details summary{cursor:pointer;color:var(--accent)}
+.challenge-qr{display:block;max-width:100%;height:auto;margin:12px auto}
+@media(min-width:651px){.nav-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.victories{grid-template-columns:1fr}.escape-option{padding:10px 7px;gap:6px}.escape-option small{font-size:.75rem}.coin-cost span{font-size:.7rem}.coin-grid{gap:5px}}
+@media(max-width:340px){.coin-grid{grid-template-columns:1fr 1fr}.escape-grid{grid-template-columns:1fr}}

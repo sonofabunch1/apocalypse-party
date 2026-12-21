@@ -5,13 +5,46 @@ const STAGES=[['NETWORK ONLINE','UNAUTHORIZED AI TRANSMISSION / 01','Your networ
 let simulation=null;
 let lastUnlockState=null;
 
-function tick(){const now=simulation===null?Date.now():simulation;const stage=now<EVENT.start?0:now<EVENT.s2?1:now<EVENT.s3?2:now<EVENT.end?3:4;document.body.dataset.stage=stage;const [status,label,message,foot]=STAGES[stage];$('status').textContent=status;$('ai-label').textContent=label;$('ai-message').textContent=message;$('footer-status').textContent=foot+' · PROTOTYPE';$('clock').hidden=stage===4;$('complete').hidden=stage!==4;$('timer-label').textContent=stage===0?'COMPETITION OPENS IN':stage===4?'ELIMINATION PROTOCOL COMPLETE':'APOCALYPSE DEADLINE / COUNTDOWN';$('timer-date').textContent=stage===0?'January 9 · 4:00 PM CST':'January 9 · 10:00 PM CST';$('timer-foot').textContent=stage===0?'Apocalypse deadline: 10:00 PM CST':stage===4?'No more coins. The party and games continue.':now>=EVENT.check?'Final check-in deadline reached. Coin earning ends at 10:00 PM.':'Final check-in: living room by 9:59 PM CST';$('home-note').textContent=stage===4?'Competition closed. On-time check-ins will still be processed. The party and all game information remain available.':'Competition opens at 4:00 PM. Final evacuation check-in: living room by 9:59 PM. All times Central.';if(stage!==4){let seconds=Math.max(0,Math.ceil(((stage===0?EVENT.start:EVENT.end)-now)/1000));const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];['days','hours','minutes','seconds'].forEach((id,i)=>$(id).textContent=String(values[i]).padStart(2,'0'));$('clock').setAttribute('aria-label',`${values[0]} days, ${values[1]} hours, ${values[2]} minutes, ${values[3]} seconds remaining`);}}
+function tick(){const now=simulation===null?Date.now():simulation;const stage=now<EVENT.start?0:now<EVENT.s2?1:now<EVENT.s3?2:now<EVENT.end?3:4;document.body.dataset.stage=stage;const [status,label,message,foot]=STAGES[stage];$('status').textContent=status;$('ai-label').textContent=label;$('ai-message').textContent=message;$('footer-status').textContent=foot;$('clock').hidden=stage===4;$('complete').hidden=stage!==4;$('timer-label').textContent=stage===0?'COMPETITION OPENS IN':stage===4?'ELIMINATION PROTOCOL COMPLETE':'APOCALYPSE DEADLINE / COUNTDOWN';$('timer-date').textContent=stage===0?'January 9 · 4:00 PM CST':'January 9 · 10:00 PM CST';$('timer-foot').textContent=stage===0?'Apocalypse deadline: 10:00 PM CST':stage===4?'No more coins. The party and games continue.':now>=EVENT.check?'Final check-in deadline reached. Coin earning ends at 10:00 PM.':'Final check-in: living room by 9:59 PM CST';$('home-note').textContent=stage===4?'Competition closed. On-time check-ins will still be processed. The party and all game information remain available.':'Competition opens at 4:00 PM. Final evacuation check-in: living room by 9:59 PM. All times Central.';if(stage!==4){let seconds=Math.max(0,Math.ceil(((stage===0?EVENT.start:EVENT.end)-now)/1000));const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];['days','hours','minutes','seconds'].forEach((id,i)=>$(id).textContent=String(values[i]).padStart(2,'0'));$('clock').setAttribute('aria-label',`${values[0]} days, ${values[1]} hours, ${values[2]} minutes, ${values[3]} seconds remaining`);}}
 // Organizer controls are deliberately isolated from the navigation and content.
 const ENABLE_PREVIEW=new URLSearchParams(window.location.search).get('preview')==='1';
-if(ENABLE_PREVIEW){$('preview').querySelector('summary').textContent='Unauthorized Temporal Override';}if(!ENABLE_PREVIEW){$('preview').hidden=true;}else{$('preview-controls').addEventListener('click',e=>{const b=e.target.closest('button[data-time]');if(!b)return;simulation=b.dataset.time==='live'?null:Date.parse(b.dataset.time);$('preview-banner').hidden=simulation===null;$('preview-controls').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));tick();});}
+if(ENABLE_PREVIEW){$('preview').hidden=false;$('preview').querySelector('summary').textContent='Unauthorized Temporal Override';}if(!ENABLE_PREVIEW){$('preview').hidden=true;}else{$('preview-controls').addEventListener('click',e=>{const b=e.target.closest('button[data-time]');if(!b)return;simulation=b.dataset.time==='live'?null:Date.parse(b.dataset.time);$('preview-banner').hidden=simulation===null;$('preview-controls').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));tick();});}
 
 function el(tag,cls,txt){const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node}function link(href,cls,txt){const a=el('a',cls,txt);a.href=href;return a}function heading(parent,backHref,backText,eyebrow,title,desc){parent.replaceChildren(link(backHref,'back',backText),el('div','eyebrow',eyebrow),el('h1','',title),el('p','muted',desc));}
 for(const c of CATEGORIES){const a=link('#category/'+c.id,'category '+c.id);a.append(el('div','label','05 CHALLENGES'),el('h2','',c.name),el('p','',c.description));$('categories').append(a);}
+// Escape requirements, in the same order as the four coin categories.
+const ESCAPE_PATHS = {
+  resistance: {name:'Resistance', costs:[8,2,2,2]},
+  assimilate: {name:'Assimilate', costs:[1,6,2,6]},
+  exodus: {name:'Exodus', costs:[3,2,6,4]},
+  'time-travel': {name:'Time Travel', costs:[1,5,7,1]}
+};
+function escapeRequirements(path, survivors){
+  return ESCAPE_PATHS[path].costs.map(v=>Math.ceil(v*(3*survivors+1)/4));
+}
+const survivorCount=$('survivor-count');
+for(let n=2;n<=30;n++){
+  const option=el('option','',n+' survivors');
+  option.value=String(n);
+  survivorCount.append(option);
+}
+function updateEscape(){
+  const key=document.querySelector('input[name="escape-path"]:checked').value;
+  const n=Number(survivorCount.value);
+  const costs=escapeRequirements(key,n);
+  $('escape-result-title').textContent=ESCAPE_PATHS[key].name+' · '+(n===1?'Solo':n+' survivors');
+  $('escape-result-description').textContent=n===1?'You need these coin values to escape.':'Your entire team needs these combined coin values to escape.';
+  ['brute','cunning','ingenuity','influence'].forEach((c,i)=>$('cost-'+c).textContent=String(costs[i]));
+  $('escape-total').textContent=String(costs.reduce((sum,c)=>sum+c,0));
+  $('survivor-minus').disabled=n===1;
+  $('survivor-plus').disabled=n===30;
+}
+document.querySelectorAll('input[name="escape-path"]').forEach(input=>input.addEventListener('change',updateEscape));
+survivorCount.addEventListener('change',updateEscape);
+$('survivor-minus').addEventListener('click',()=>{survivorCount.value=String(Math.max(1,Number(survivorCount.value)-1));updateEscape();});
+$('survivor-plus').addEventListener('click',()=>{survivorCount.value=String(Math.min(30,Number(survivorCount.value)+1));updateEscape();});
+updateEscape();
+
 function eventNow(){
   return simulation===null ? Date.now() : simulation;
 }
@@ -148,7 +181,7 @@ function render(){
       const text=el('div');
       const status=isLocked(content)
         ? ' · CLASSIFIED'
-        : content.status==='final'?'':' · DRAFT';
+        : content.status==='final'?'':' · PENDING';
 
       text.append(
         el('small','',
@@ -177,7 +210,7 @@ function render(){
         ? content.preview||'Classified challenge'
         : content.status==='final'
           ? 'Challenge instructions'
-          : 'Draft challenge page'
+          : 'Challenge details pending'
     );
 
     if(locked){
@@ -210,7 +243,7 @@ function render(){
 
       appendChallengeExtras(panel,content);
 
-      if(!content.hideFaq){
+      if(!content.hideFaq && content.faq?.length){
         panel.append(el('h2','','Questions and clarifications'));
   
         if(content.faq?.length){
@@ -231,7 +264,7 @@ function render(){
       p.append(panel);
     }
 
-  }else if(!['home','briefing','directory'].includes(view)){
+  }else if(!['home','briefing','directory','escape'].includes(view)){
     view='home';
   }
 
