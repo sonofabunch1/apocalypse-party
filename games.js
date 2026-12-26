@@ -315,17 +315,13 @@ const GAME_CONTENT = {
       "preview": "Demonstrate your ability to harness artificial intelligence for the benefit of humanity.",
       "reward": "Maximum reward: 3 Ingenuity coins.",
       "rules": [
-        "Use artificial intelligence to complete one of the following assignments.",
-        "1 COIN — Transform an existing photograph into an AI apocalypse-themed image.",
-        "2 COINS — Generate a photorealistic image of two recognizable party guests looking into a mirror that accurately reflects them as robots, with matching poses.",
-        "3 COINS — Generate an AI video exactly five seconds long showing a recognizable party guest playing rock-paper-scissors against a robot and winning with scissors.",
-        "Any AI generation platform may be used.",
-        "Unlimited attempts are permitted.",
-        "Obtain permission from every recognizable guest whose likeness you use.",
-        "All submissions must be appropriate for display on the party television.",
-        "Upload your completed submission to the designated album using the QR code below.",
-        "Report your successful submission to Andy to claim your coins.",
-        "Maximum of 3 Ingenuity coins per participant. Additional coins are awarded only when you improve your reward tier."
+        "Use any AI platform. Unlimited attempts.",
+        "1 COIN — Apocalypse Transformation: Transform an existing photo of a party guest into an AI apocalypse-themed image. The guest must remain recognizable.",
+        "2 COINS — Machine Reflection: Create a photorealistic image of two recognizable party guests looking into a mirror. Their reflections must be robotic versions of themselves with matching poses.",
+        "3 COINS — Humanity Strikes Back: Generate an exactly five-second video of a recognizable party guest playing rock-paper-scissors against a robot. The human must win with scissors; the robot must play paper. Hand gestures must be accurate, with no obvious AI anomalies.",
+        "Obtain permission from recognizable guests and keep submissions appropriate for public display.",
+        "Upload your submission to the party album using the QR code below. Notify Andy to collect your coins.",
+        "Your highest completed tier determines your reward (maximum 3 coins). No need to complete lower tiers."
       ],
       "qrImage": "ai-image-upload-qr.png",
       "spirit": [
@@ -334,24 +330,8 @@ const GAME_CONTENT = {
         "Submitting another contestant's work as your own is prohibited.",
         "No coins may be earned before the competition officially begins."
       ],
-      "faq": [
-        {
-          "question": "Can I use multiple AI platforms?",
-          "answer": "Yes. Use whatever AI tools you find effective."
-        },
-        {
-          "question": "Can I submit more than one image or video?",
-          "answer": "Yes. However, your total reward is based on the highest successfully completed tier."
-        },
-        {
-          "question": "Do I need to complete the lower tiers first?",
-          "answer": "No. You may attempt any tier directly."
-        },
-        {
-          "question": "How do I access the upload album?",
-          "answer": "Resourcefulness is a survival skill. Good luck, human."
-        }
-      ]
+      "faq": [],
+      "hideFaq": true
     },
     "4": {
       "status": "final",
