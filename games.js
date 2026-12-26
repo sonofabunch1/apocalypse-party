@@ -117,7 +117,8 @@ const GAME_CONTENT = {
         "This challenge is repeatable, with a lifetime maximum of 3 Brute coins per participant. Additional coins are awarded only when you improve your reward tier.",
         "Give priority to other participants waiting for their turn.",
         "You must be a designated Range Master or be supervised by one to participate.",
-        "Range Masters can be identified by their designated pins and may appoint additional Range Masters who demonstrate safe firearm handling and proficiency.",
+        "Range Masters wear designated pins and may appoint additional Range Masters.",
+        "Every Range Master must demonstrate safe firearm handling and proficiency AND show they understand the mechanics of the IZH-61, the Russian spring-piston air rifle used in this challenge.",
         "Eye protection is available and should be worn. Range Masters have final authority over safety and participation.",
         "Report your score directly to Andy to claim your coins. Scores are reported on the honor system."
       ],
